@@ -3,7 +3,7 @@ setlocal enabledelayedexpansion
 
 :: IGCAR Analog HV DC-DC Power Supply — KiCad 10 Automated DRC, Gerber, Drill & BOM Exporter
 set "KICAD_CLI=C:\Users\DELL\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.exe"
-set "KICAD_DIR=E:\igcar-hv-supply\03_kicad"
+set "KICAD_DIR=E:\igcar-hv-supply\03_kicad\IGCAR_HV_Supply"
 set "OUT_DIR=E:\igcar-hv-supply\05_reports\fab"
 
 if not exist "%KICAD_CLI%" (
