@@ -1,0 +1,6 @@
+﻿*.raw
+*.log
+*.fft
+*.net
+*-backups/
+__pycache__/
