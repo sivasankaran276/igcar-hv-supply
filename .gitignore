@@ -6,3 +6,4 @@
 *-backups/
 __pycache__/
 05_reports/sim_runs/
+*.kicad_prl

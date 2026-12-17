@@ -1,0 +1,106 @@
+(version 1)
+
+# ==============================================================================
+# IGCAR Analog HV DC-DC Power Supply (5-24V -> 500-1000V, 1mA)
+# Custom HV DRC Rules — IPC-2221B (Type B2 Coated / B1 Uncoated) & IEC 61010-1
+# ==============================================================================
+#
+# STACKUP & FABRICATION NOTE (2 oz Copper):
+#   - 2-Layer Rigid PCB: 100 mm x 80 mm, 1.60 mm total thickness
+#   - Outer Copper Weight: 2 oz (70 um) on F.Cu and B.Cu
+#     * Required for low-impedance primary switching loop (VIN/SW_NODE/PGND),
+#       >= 1.0 mm primary power traces (~2.0 A peak DCM current), and thermal
+#       spreading under U6 (MCP1792-3302 SOT-223, ~1.3 W @ 24V VIN).
+#   - Core Dielectric: FR4 TG150+ (CTI >= 400 V, Pollution Degree 2)
+#   - Surface Finish: ENIG (preferred for MSOP-10 LT3757A & HV cleanliness)
+#   - Milled Air-Gap Isolation Slots: 3.0 mm wide on Edge.Cuts across primary/
+#     secondary boundary (under T1 EFD20 & U2 PC817; stopped cleanly around U5
+#     B0312S-1WR3 SIP-4 pins) with full-height F.Cu/B.Cu copper keepout zone.
+#
+# NETCLASS SUMMARY (configured in IGCAR_HV_Supply.kicad_pro):
+#   - Default           : 0.25 mm track, 0.25 mm clearance
+#   - Primary_Power     : 1.00 mm track, 0.40 mm clearance (VIN, SW_NODE, SNUB, SENSE, GND/PGND)
+#   - HV_Stage          : 0.40 mm track, 3.00 mm HV-to-HV clearance (SEC_RAW/TOP, CW_*, HV_RAW, VOUT_HV)
+#   - Isolation_Barrier : 0.40 mm track, 6.00 mm clearance (Primary <-> Secondary/HV barrier)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. PRIMARY-TO-SECONDARY GALVANIC ISOLATION: >= 6.0 mm CLEARANCE & CREEPAGE
+#    Enforces IEC 61010-1 / IPC-2221B reinforced isolation between ALL Primary
+#    nets and ALL Secondary / HV nets across F.Cu and B.Cu.
+# ------------------------------------------------------------------------------
+(rule "Pri_to_Sec_Clearance_6mm"
+	(constraint clearance (min 6.0mm))
+	(condition "(A.NetClass == 'Primary_Power' || A.NetName == '/AUX_*' || A.NetName == '/GATE' || A.NetName == '/INTVCC' || A.NetName == '/SHDN_UVLO' || A.NetName == '/V3V3_PRI' || A.NetName == '/VC' || A.NetName == 'Net-(D2-A)' || A.NetName == 'Net-(D3-A)' || A.NetName == 'Net-(D12-A)' || A.NetName == 'Net-(U1-*)') && (B.NetClass == 'HV_Stage' || B.NetName == '/GND_ISO' || B.NetName == '/V12_ISO' || B.NetName == '/OP07_OUT' || B.NetName == '/VOVP_*' || B.NetName == '/VREF_*' || B.NetName == '/V_FB_ISO' || B.NetName == '/V_MON_*' || B.NetName == '/V_TH_*' || B.NetName == 'Net-(C19-*)' || B.NetName == 'Net-(D14-*)' || B.NetName == 'Net-(D15-*)' || B.NetName == 'Net-(D16-*)' || B.NetName == 'Net-(R12-*)' || B.NetName == 'Net-(R14-*)' || B.NetName == 'Net-(R15-*)' || B.NetName == 'Net-(R16-*)' || B.NetName == 'Net-(R26-*)' || B.NetName == 'Net-(U2-*)' || B.NetName == 'Net-(U8-*)')")
+)
+
+(rule "Pri_to_Sec_Creepage_6mm"
+	(constraint creepage (min 6.0mm))
+	(condition "(A.NetClass == 'Primary_Power' || A.NetName == '/AUX_*' || A.NetName == '/GATE' || A.NetName == '/INTVCC' || A.NetName == '/SHDN_UVLO' || A.NetName == '/V3V3_PRI' || A.NetName == '/VC' || A.NetName == 'Net-(D2-A)' || A.NetName == 'Net-(D3-A)' || A.NetName == 'Net-(D12-A)' || A.NetName == 'Net-(U1-*)') && (B.NetClass == 'HV_Stage' || B.NetName == '/GND_ISO' || B.NetName == '/V12_ISO' || B.NetName == '/OP07_OUT' || B.NetName == '/VOVP_*' || B.NetName == '/VREF_*' || B.NetName == '/V_FB_ISO' || B.NetName == '/V_MON_*' || B.NetName == '/V_TH_*' || B.NetName == 'Net-(C19-*)' || B.NetName == 'Net-(D14-*)' || B.NetName == 'Net-(D15-*)' || B.NetName == 'Net-(D16-*)' || B.NetName == 'Net-(R12-*)' || B.NetName == 'Net-(R14-*)' || B.NetName == 'Net-(R15-*)' || B.NetName == 'Net-(R16-*)' || B.NetName == 'Net-(R26-*)' || B.NetName == 'Net-(U2-*)' || B.NetName == 'Net-(U8-*)')")
+)
+
+(rule "Isolation_Barrier_Netclass_6mm"
+	(constraint clearance (min 6.0mm))
+	(constraint creepage (min 6.0mm))
+	(condition "A.NetClass == 'Isolation_Barrier'")
+)
+
+# ------------------------------------------------------------------------------
+# 2. HV-TO-HV AND HV-TO-SECONDARY-LV CLEARANCE: >= 3.0 mm
+#    Enforces IPC-2221B HV spacing across CW multiplier stages (250-1000 V DC),
+#    secondary winding nodes (/SEC_RAW, /SEC_TOP), /HV_RAW, and /VOUT_HV.
+# ------------------------------------------------------------------------------
+(rule "HV_to_HV_Clearance_3mm"
+	(constraint clearance (min 3.0mm))
+	(condition "A.NetClass == 'HV_Stage' && B.NetClass == 'HV_Stage'")
+)
+
+(rule "HV_to_Secondary_LV_Clearance_3mm"
+	(constraint clearance (min 3.0mm))
+	(condition "A.NetClass == 'HV_Stage' && (B.NetName == '/GND_ISO' || B.NetName == '/V12_ISO' || B.NetName == '/OP07_OUT' || B.NetName == '/VOVP_*' || B.NetName == '/VREF_*' || B.NetName == '/V_FB_ISO' || B.NetName == '/V_MON_*' || B.NetName == '/V_TH_*')")
+)
+
+# ------------------------------------------------------------------------------
+# 3. HV COPPER-TO-BOARD-EDGE & ISOLATION-SLOT CLEARANCE
+# ------------------------------------------------------------------------------
+(rule "HV_Copper_to_Edge_1p5mm"
+	(constraint edge_clearance (min 1.5mm))
+	(condition "A.NetClass == 'HV_Stage'")
+)
+
+# ------------------------------------------------------------------------------
+# 4. TRACE WIDTH RULES (2 oz / 70 um COPPER STACKUP)
+# ------------------------------------------------------------------------------
+(rule "Primary_Power_Track_Width_2oz"
+	(constraint track_width (min 1.0mm))
+	(condition "A.NetClass == 'Primary_Power'")
+)
+
+(rule "HV_Stage_Track_Width_2oz"
+	(constraint track_width (min 0.4mm))
+	(condition "A.NetClass == 'HV_Stage'")
+)
+
+# ------------------------------------------------------------------------------
+# 5. ISOLATION BARRIER KEEPOUT AREA ENFORCEMENT
+#    Forbids any tracks, vias, copper zones, or pads inside ISO_BARRIER_KEEPOUT.
+# ------------------------------------------------------------------------------
+(rule "Isolation_Barrier_No_Tracks"
+	(constraint disallow track)
+	(condition "A.intersectsArea('ISO_BARRIER_KEEPOUT')")
+)
+
+(rule "Isolation_Barrier_No_Vias"
+	(constraint disallow via)
+	(condition "A.intersectsArea('ISO_BARRIER_KEEPOUT')")
+)
+
+(rule "Isolation_Barrier_No_Zones"
+	(constraint disallow zone)
+	(condition "A.intersectsArea('ISO_BARRIER_KEEPOUT')")
+)
+
+(rule "Isolation_Barrier_No_Pads"
+	(constraint disallow pad)
+	(condition "A.intersectsArea('ISO_BARRIER_KEEPOUT')")
+)

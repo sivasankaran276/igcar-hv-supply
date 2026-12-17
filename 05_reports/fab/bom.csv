@@ -82,7 +82,7 @@
 "R36","2.2k","Resistor_SMD:R_0805_2012Metric","1",""
 "R37","2.2k","Resistor_SMD:R_0805_2012Metric","1",""
 "RV1","10k_10Turn_Dial","Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical","1",""
-"T1","EFD20_N87_33uH_10:100:8","","1",""
+"T1","EFD20_N87_33uH_10:100:8","igcar_hv:Transformer_EFD20_TDK_B66418B1010D001_10Pin_Horizontal","1",""
 "U1","LT3757A","Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm","1",""
 "U2","PC817","Package_DIP:DIP-4_W7.62mm","1",""
 "U3","OP07","Package_DIP:DIP-8_W7.62mm","1",""

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "igcar_hv")(type "KiCad")(uri "${KIPRJMOD}/igcar_hv.pretty")(options "")(descr "IGCAR HV Supply custom footprints (EFD20 10-pin bobbin)"))
+)
