@@ -1,0 +1,56 @@
+Line,Refs,Qty,Value,Footprint,Manufacturer,MPN,Primary_Distributor,India_Backup,Key_Rating_Notes,Est_Unit_USD
+1,U1,1,LT3757A,MSOP-10-1EP,Analog Devices,LT3757AEMSE#PBF,DigiKey / Mouser,Mouser-IN / Element14-IN,"2.9-40V Flyback/Boost Controller, 100kHz-1MHz",5.85
+2,U2,1,PC817,DIP-4_W7.62mm,Sharp / Lite-On,LTV-817 / PC817X1NSZ0F,DigiKey / Mouser,Robu.in / Evelta / Local,"5kVrms Optocoupler, CTR 50-600%",0.35
+3,"U3, U8",2,OP07,DIP-8_W7.62mm,Texas Instruments / ADI,OP07CP / OP07DPZ,DigiKey / Mouser,Robu.in / Evelta / Local,"Ultra-Low Offset (75uV) Op-Amp (PI Loop + 1000:1 Buffer)",0.95
+4,U4,1,LM339,DIP-14_W7.62mm,Texas Instruments,LM339N,DigiKey / Mouser,Robu.in / Evelta / Local,"Quad Open-Collector Comparator (OVP + 3 Status LEDs)",0.55
+5,U5,1,B0312S-1WR3,SIP-4_THT,Mornsun,B0312S-1WR3,DigiKey / Mouser,Evelta / Robu.in (or B0512S-1WR3),"3.3V->12V 1W Isolated DC-DC, 3kVDC Isolation",3.20
+6,U6,1,MCP1792-3302,SOT-223-3,Microchip,MCP1792T-3302H/DB,DigiKey / Mouser,Mouser-IN / Element14-IN (Alt: LM2937IMP-3.3),"4.5-55V Input, 3.3V 100mA LDO Pre-Regulator",1.15
+7,U7,1,TL431_2V5,SOT-23,Texas Instruments,TL431AIDBZR,DigiKey / Mouser,Robu.in / Evelta / Local,"2.50V +/-0.5% Precision Shunt Reference",0.25
+8,Q1,1,NMOS_150V_LL,TO-252-2 (DPAK),Infineon / Vishay,IRFR4615PBF / FDD86252,DigiKey / Mouser,Mouser-IN / Element14-IN (Alt: IRF540N-100V N/A; use 150V+),"150V 33A Logic-Level N-MOSFET, Rds(on)<=42mOhm",1.45
+9,Q2,1,2N7002_OVP,SOT-23,Onsemi / Diodes Inc.,2N7002LT1G,DigiKey / Mouser,Robu.in / Evelta / Local,"60V 300mA Small-Signal N-MOSFET (Aux OVP Pull-down)",0.10
+10,T1,1,EFD20_N87_33uH_10:100:8,EFD20_8Pin_THT,TDK / EPCOS,B66417G0100X187 + B66417U0000X187 + B66418B1008D001,DigiKey / Mouser,Element14-IN / Local Winders,"Custom 10:100:8 Flyback (33uH, 0.10mm gap, 3kVrms)",4.50
+11,"D1, D4-D11",9,UF4007,DO-41_THT,Vishay / Onsemi,UF4007-E3/54,DigiKey / Mouser,Robu.in / Evelta / Local,"1000V 1A Ultrafast Rectifier (trr<=75ns) for Snubber + 4-Stage CW",0.15
+12,"D2, D12",2,1N4148,SOD-123,Diodes Inc. / Onsemi,1N4148W-7-F,DigiKey / Mouser,Robu.in / Evelta / Local,"100V Fast Switching Diode (Aux OVP Pk-Pk Rectifier)",0.08
+13,D3,1,BZX84C6V8_OVP,SOD-123,Onsemi / Nexperia,BZX84C6V8LT1G,DigiKey / Mouser,Robu.in / Evelta / Local,"6.8V 5% Zener Diode (Aux OVP Threshold)",0.10
+14,D14,1,LED_AMBER_HV_50V,LED_0805,Kingbright / Wurth,APT2012SYCK,DigiKey / Mouser,Robu.in / Evelta / Local,"Amber/Yellow 0805 LED (HV > 50V Safety Warning)",0.12
+15,D15,1,LED_GREEN_HV_RDY,LED_0805,Kingbright / Wurth,APT2012CGCK,DigiKey / Mouser,Robu.in / Evelta / Local,"Green 0805 LED (HV Ready > 460V)",0.12
+16,D16,1,LED_RED_OVP_TRIP,LED_0805,Kingbright / Wurth,APT2012EC,DigiKey / Mouser,Robu.in / Evelta / Local,"Red 0805 LED (OVP Tripped > 1080V)",0.12
+17,C1,1,100u_35V,CP_Radial_D8mm,Nichicon / Panasonic,EEU-FR1V101,DigiKey / Mouser,Robu.in / Evelta / Local,"100uF 35V Low-ESR Electrolytic Input Bulk Cap",0.35
+18,"C2, C3",2,10n,C_0805,Murata / Samsung,GCM21BR71H103KA37L,DigiKey / Mouser,Robu.in / Evelta / Local,"10nF 50V X7R (UVLO Delay + Soft-Start)",0.05
+19,C4,1,4.7n,C_0805,Murata / TDK,GRM216R71H472KA01D,DigiKey / Mouser,Robu.in / Evelta / Local,"4.7nF 50V X7R (VC HF Bypass)",0.05
+20,C5,1,4.7u,C_0805,Murata / Samsung,CL21A475KAQNNNE,DigiKey / Mouser,Robu.in / Evelta / Local,"4.7uF 25V X5R/X7R (LT3757A INTVCC Bypass)",0.10
+21,C6,1,4.7n_250V,C_1206,TDK / Knowles,C3216X7R2E472K115AA,DigiKey / Mouser,Mouser-IN / Element14-IN,"4.7nF 250V X7R (RCD Snubber Clamp Cap)",0.25
+22,C7,1,2.2n,C_0805,Murata / Yageo,CC0805KRX7R9BB222,DigiKey / Mouser,Robu.in / Evelta / Local,"2.2nF 50V X7R (Aux Blanking Filter)",0.05
+23,C8,1,47n,C_0805,Murata / Yageo,CC0805KRX7R9BB473,DigiKey / Mouser,Robu.in / Evelta / Local,"47nF 50V X7R (Aux OVP Hold Cap)",0.05
+24,"C9-C16",8,10n_2kV,C_Disc_D10.5mm_P7.5mm,Vishay / Murata,WYO103MCMCF0KR / DE2E3KY103MA3BM02F,DigiKey / Mouser,Element14-IN / Evelta (2kV+ Ceramic Disc),"10nF 2kV/3kV Ceramic Disc (4-Stage CW Multiplier)",0.45
+25,C17,1,22n_2kV,C_Disc_D10.5mm_P7.5mm,Vishay / Murata,564R20GAD22 / DEBB33D223KA2B,DigiKey / Mouser,Element14-IN / Mouser-IN (Alt: 2x 10nF 2kV parallel),"22nF 2kV Ceramic Disc (HV Output Post-Filter)",0.65
+26,C18,1,47p,C_0805,Murata / Yageo,CC0805JRNPO9BN470,DigiKey / Mouser,Robu.in / Evelta / Local,"47pF 50V C0G/NP0 (V_FB_ISO Anti-Alias Cap)",0.05
+27,C19,1,33n,C_0805,Murata / Yageo,CC0805KRX7R9BB333,DigiKey / Mouser,Robu.in / Evelta / Local,"33nF 50V X7R/C0G (OP07 PI Integrator Cap)",0.06
+28,C20,1,10u_35V,C_1206,Samsung / Murata,CL31A106KLHNNNE,DigiKey / Mouser,Robu.in / Evelta / Local,"10uF 35V X5R (LDO Input Bypass)",0.15
+29,C21,1,10u_10V,C_0805,Samsung / Murata,CL21A106KPCLNNC,DigiKey / Mouser,Robu.in / Evelta / Local,"10uF 10V X5R (3.3V LDO Output Bypass)",0.10
+30,C22,1,10u_25V,C_1206,Samsung / Murata,CL31B106KAHNNNE,DigiKey / Mouser,Robu.in / Evelta / Local,"10uF 25V X7R (V12_ISO Output Filter)",0.15
+31,"C23, C24",2,100n,C_0805,Murata / Yageo,CC0805KRX7R9BB104,DigiKey / Mouser,Robu.in / Evelta / Local,"100nF 50V X7R (TL431 & OVP Ref Bypass)",0.05
+32,C25,1,22n,C_0805,Murata / Yageo,CC0805KRX7R9BB223,DigiKey / Mouser,Robu.in / Evelta / Local,"22nF 50V X7R (Aux OVP AC Coupling Cap)",0.05
+33,"R1, R4, R8, R28, R32, R34",6,10k_1%,R_0805,Yageo / Vishay,RC0805FR-0710KL,DigiKey / Mouser,Robu.in / Evelta / Local,"10kOhm 1% 1/8W Thick Film",0.03
+34,"R2, R9",2,100k_1%,R_0805,Yageo / Vishay,RC0805FR-07100KL,DigiKey / Mouser,Robu.in / Evelta / Local,"100kOhm 1% 1/8W (LT3757A RT=100kHz & Q2 Gate PD)",0.03
+35,R3,1,62k_1%,R_0805,Yageo / Vishay,RC0805FR-0762KL,DigiKey / Mouser,Robu.in / Evelta / Local,"62kOhm 1% 1/8W (FBX Bias Divider Top)",0.03
+36,R5,1,56m_1W,R_2512,Bourns / Vishay,CRL2512-JW-R056ELF,DigiKey / Mouser,Mouser-IN / Element14-IN,"0.056 Ohm 1% 1W Current-Sense Resistor",0.45
+37,R6,1,2.2k_1W,R_1206/2512,Vishay / Bourns,CRCW25122K20JNEG,DigiKey / Mouser,Robu.in / Evelta / Local,"2.2kOhm 1W Snubber Clamp Resistor",0.20
+38,"R7, R21",2,1k_1%,R_0805,Yageo / Vishay,RC0805FR-071KL,DigiKey / Mouser,Robu.in / Evelta / Local,"1kOhm 1% 1/8W (Aux Blanking + OP07/LM339 Isolator)",0.03
+39,R10,1,150_1W,R_2512,Vishay / Yageo,CRCW2512150RJNEG,DigiKey / Mouser,Robu.in / Evelta / Local,"150 Ohm 1W Secondary Surge Limiter",0.20
+40,R11,1,2.2k_HV,R_1206,Vishay / Stackpole,HVCB1206FTC2K20 / RVC1206,DigiKey / Mouser,Element14-IN / Mouser-IN,"2.2kOhm 1/2W High-Voltage Post-Filter Resistor",0.35
+41,"R12-R17",6,25M_HV,R_1206,Ohmite / Vishay / Stackpole,HVCB1206FKC25M0 / HVC1206-25M-1%,DigiKey / Mouser,Mouser-IN / Element14-IN,"25MOhm 1% 500V+ Rated HV Resistor (2x Bleeder + 4x 100M Divider)",1.10
+42,R18,1,250.63k_0.1%,R_0805,Vishay / Susumu,TNPW0805249KBEEA + 1.62k series (or 250k 0.1% + trim),DigiKey / Mouser,Mouser-IN / Element14-IN,"250.63kOhm 0.1% 25ppm Precision Divider Bottom (sets 2.50V @ 1000V)",0.65
+43,"R19, R22",2,47k_1%,R_0805,Yageo / Vishay,RC0805FR-0747KL,DigiKey / Mouser,Robu.in / Evelta / Local,"47kOhm 1% 1/8W (OP07 PI Zero + VC Pull-Up)",0.03
+44,"R20, R23",2,15k_1%,R_0805,Yageo / Vishay,RC0805FR-0715KL,DigiKey / Mouser,Robu.in / Evelta / Local,"15kOhm 1% 1/8W (PC817 LED Linearizer + VC Pull-Down)",0.03
+45,R24,1,11k_1%,R_0805,Yageo / Vishay,RC0805FR-0711KL,DigiKey / Mouser,Robu.in / Evelta / Local,"11kOhm 1% 1/8W (Aux OVP Divider Top -> Trips ~1370V)",0.03
+46,R25,1,4.7k_1%,R_0805,Yageo / Vishay,RC0805FR-074K7L,DigiKey / Mouser,Robu.in / Evelta / Local,"4.7kOhm 1% 1/8W (TL431 Cathode Bias ~2mA)",0.03
+47,"R26, R30",2,10k_0.1%,R_0805,Vishay / Susumu,RG2012P-103-B-T5,DigiKey / Mouser,Mouser-IN / Element14-IN,"10kOhm 0.1% 25ppm (500V Dial Stop + 1000:1 Scope Divider)",0.30
+48,R27,1,34.8k_1%,R_0805,Yageo / Vishay,RC0805FR-0734K8L,DigiKey / Mouser,Robu.in / Evelta / Local,"34.8kOhm 1% 1/8W (2.68V Secondary OVP Reference Top)",0.03
+49,R29,1,15k_0.1%,R_0805,Vishay / Susumu,RG2012P-153-B-T5,DigiKey / Mouser,Mouser-IN / Element14-IN,"15kOhm 0.1% 25ppm (1000:1 Scope Monitor Divider Top)",0.30
+50,R31,1,190k_1%,R_0805,Yageo / Vishay,RC0805FR-07191KL,DigiKey / Mouser,Robu.in / Evelta / Local,"191kOhm 1% 1/8W (50V Warning Threshold Divider Top)",0.03
+51,R33,1,11.8k_1%,R_0805,Yageo / Vishay,RC0805FR-0711K8L,DigiKey / Mouser,Robu.in / Evelta / Local,"11.8kOhm 1% 1/8W (HV Ready Threshold Divider Top)",0.03
+52,"R35, R36, R37",3,2.2k_1%,R_0805,Yageo / Vishay,RC0805FR-072K2L,DigiKey / Mouser,Robu.in / Evelta / Local,"2.2kOhm 1% 1/8W (Status LED Current Limit ~4.5mA)",0.03
+53,RV1,1,10k_10Turn_Dial,Bourns_3296W / Panel_3590S,Bourns,3590S-2-103L (Panel) / 3296W-1-103LF (PCB),DigiKey / Mouser,Robu.in / Evelta / Local,"10kOhm 10-Turn Wirewound Precision Pot (500-1000V Dial)",8.50
+54,"J1, J2",2,TerminalBlock_1x02_P5.08,MKDS-1.5-2-5.08,Phoenix Contact,1715721,DigiKey / Mouser,Robu.in / Evelta / Local,"2-Pos 5.08mm Screw Terminal (VIN + HV_OUT; use SHV BNC for final HV)",1.20
+55,J3,1,SCOPE_TP_1000_1,PinHeader_1x02_P2.54mm,Amphenol / Wurth,61300211121,DigiKey / Mouser,Robu.in / Evelta / Local,"2-Pin 2.54mm Scope Test Point Header (1.000V = 1000V)",0.15

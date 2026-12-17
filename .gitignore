@@ -2,5 +2,7 @@
 *.log
 *.fft
 *.net
+*.lck
 *-backups/
 __pycache__/
+05_reports/sim_runs/
