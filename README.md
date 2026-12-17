@@ -17,7 +17,9 @@ The design combines a `100 kHz` DCM flyback stage, a four-stage Cockcroft–Walt
 > - **KiCad 10 Schematic (`v1.2`):** **0 ERC Errors**, `92` parts across 6 functional zones (`A2`), complete with isolated `+12 V` bias, `TL431` + 10-turn dial, `1000:1` buffered scope monitor, and 3-LED status indicators.
 > - **Analytical Magnetics & BOM:** Verified 4-corner DCM script, `EFD20 N87` winding specification (`3 kVrms` Hi-Pot), and sourced BOM with DigiKey/Mouser + India backups.
 > - **M1 Spec Freeze Document:** [IGCAR HV Supply Spec Freeze Sheet (M1 v2 PDF)](05_reports/IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf)
-> - *Hardware PCB layout, fabrication, and bench characterization remain pending M1 guide sign-off.*
+> - **M2 HV PCB Foundation (Phase 2D):** `100 × 80 mm` 2-layer (`2 oz` Cu) 92-component 3-zone floorplan with `3.0 mm` milled air-gap slots, custom `EFD20` 10-pin & `B0312S-1WR3` footprints, IPC-2221B / IEC 61010-1 `.kicad_dru` rules (`0` clearance/courtyard DRC violations) — [Floorplan Preview](05_reports/plots/pcb_floorplan_preview.png)
+> - **M3 Bench Safety & Bring-Up SOP:** [HV Bring-Up & 1 kV Safety SOP](05_reports/HV_Bringup_and_Safety_SOP.md) (staged LV → Analog → HV bring-up, `T1` Hi-Pot qualification, Aux OVP & bleed-down verification, printable M3 sign-off log)
+> - *Final PCB trace routing, fabrication, and bench characterization remain pending M1 guide sign-off.*
 
 ### Design Principles
 
@@ -168,17 +170,23 @@ igcar-hv-supply/
 │   └── IGCAR_HV_LT3757A_1000V_1mA_DCM_v5.cir  # Phase 2 low-ripple + load-step netlist (7/7 PASS)
 ├── 03_kicad/
 │   └── IGCAR_HV_Supply/
-│       └── IGCAR_HV_Supply.kicad_sch          # KiCad 10 v1.2 schematic (A2, 6 zones, 0 ERC errors)
+│       ├── IGCAR_HV_Supply.kicad_sch          # KiCad 10 v1.2 schematic (A2, 6 zones, 0 ERC errors)
+│       ├── IGCAR_HV_Supply.kicad_pcb          # 100x80mm 2oz 92-part 3-zone HV PCB floorplan
+│       ├── IGCAR_HV_Supply.kicad_pro          # HV netclasses (Default/Primary_Power/HV_Stage/Isolation_Barrier)
+│       ├── IGCAR_HV_Supply.kicad_dru          # IPC-2221B / IEC 61010-1 custom HV DRC rules
+│       └── igcar_hv.pretty/                   # Local custom footprints (EFD20 10-pin & B0312S-1WR3)
 ├── 04_scripts/
 │   ├── run_igcar_sim_suite.py                 # Parallel 7-test LTspice 26 runner & plotter
 │   ├── upgrade_kicad_sch_v12.py               # Reproducible v1.1 -> v1.2 schematic builder
 │   └── build_kicad_release.bat                # Automated KiCad 10 DRC, Gerber, Drill & BOM export
 ├── 05_reports/
 │   ├── IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf  # M1 Spec Freeze review sheet
+│   ├── HV_Bringup_and_Safety_SOP.md           # Staged M3 HV bring-up, 1 kV safety SOP & sign-off log
 │   ├── sim_summary.csv                        # 7/7 LTspice v5 summary metrics
-│   ├── plots/                                 # T1–T7 verified waveform PNGs
+│   ├── plots/                                 # T1–T7 waveforms + PCB floorplan preview PNG/SVG
 │   └── fab/
 │       ├── erc_report.txt                     # KiCad 10 ERC report (0 Errors)
+│       ├── drc_report.txt                     # KiCad 10 HV DRC report (0 clearance/courtyard errors)
 │       ├── bom.csv                            # Auto-exported 92-part KiCad BOM
 │       └── bom_sourced.csv                    # Sourced 55-line BOM (DigiKey/Mouser + India backups)
 └── README.md
@@ -227,6 +235,7 @@ This design generates **up to `1000 V` DC**. High-voltage capacitors retain haza
 3. Use series-rated HV resistors (`4 × 25 MΩ` divider, `2 × 25 MΩ` bleeder) and `≥ 2 kV` capacitors.
 4. Always verify complete capacitor discharge before handling hardware.
 5. Perform live HV testing only with properly rated differential/HV probes under qualified supervision.
+6. Follow the full bench checklist and printable M3 test log in **[05_reports/HV_Bringup_and_Safety_SOP.md](05_reports/HV_Bringup_and_Safety_SOP.md)** before energizing any hardware.
 
 **Simulation success does not establish physical hardware safety or operational reliability.**
 
