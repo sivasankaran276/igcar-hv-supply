@@ -1,244 +1,707 @@
-# Analog High-Voltage DC–DC Power Supply
+# Analog High-Voltage (HV) DC-DC Power Supply
+### 5–24 V DC Input → 500–1000 V DC Adjustable Output
 
-**Adjustable 500–1000 V DC Output | 5–24 V DC Input | Pure Analog Control**
-
-![Status](https://img.shields.io/badge/Status-M1_Spec_Freeze_Ready-yellow)
-![Simulation](https://img.shields.io/badge/LTspice_v5-7%2F7_PASS-brightgreen)
-![Schematic](https://img.shields.io/badge/KiCad_10-v1.2_(0_ERC_Errors)-blue)
-![Control](https://img.shields.io/badge/Control-Pure_Analog-purple)
-![Architecture](https://img.shields.io/badge/Topology-Isolated_Flyback_+_4x_CW-blue)
-
-An analog-controlled, galvanically isolated high-voltage DC–DC converter designed for **Project 3 IGCAR 2026** (radiation detector bias applications) to generate an adjustable `500–1000 V` DC output from a variable `5–24 V` DC input.
-
-The design combines a `100 kHz` DCM flyback stage, a four-stage Cockcroft–Walton voltage multiplier, pure-analog isolated PI regulation (`OP07` + `PC817`), and independent dual-path overvoltage protection.
-
-> **Development Status (Phase 2 Complete — Ready for M1 Spec Freeze Review):**
-> - **LTspice 26 (`v5.cir`):** **7/7 PASS** across all line/load/CTR/fault/load-step corners (`6.6–147.4 mVpp` steady-state ripple, `Vds_Max ≤ 90.9 V`).
-> - **KiCad 10 Schematic (`v1.2`):** **0 ERC Errors**, `92` parts across 6 functional zones (`A2`), complete with isolated `+12 V` bias, `TL431` + 10-turn dial, `1000:1` buffered scope monitor, and 3-LED status indicators.
-> - **Analytical Magnetics & BOM:** Verified 4-corner DCM script, `EFD20 N87` winding specification (`3 kVrms` Hi-Pot), and sourced BOM with DigiKey/Mouser + India backups.
-> - **M1 Spec Freeze Document:** [IGCAR HV Supply Spec Freeze Sheet (M1 v2 PDF)](05_reports/IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf)
-> - **M2 HV PCB Foundation (Phase 2D):** `100 × 80 mm` 2-layer (`2 oz` Cu) 92-component 3-zone floorplan with `3.0 mm` milled air-gap slots, custom `EFD20` 10-pin & `B0312S-1WR3` footprints, IPC-2221B / IEC 61010-1 `.kicad_dru` rules (`0` clearance/courtyard DRC violations) — [Floorplan Preview](05_reports/plots/pcb_floorplan_preview.png)
-> - **M3 Bench Safety & Bring-Up SOP:** [HV Bring-Up & 1 kV Safety SOP](05_reports/HV_Bringup_and_Safety_SOP.md) (staged LV → Analog → HV bring-up, `T1` Hi-Pot qualification, Aux OVP & bleed-down verification, printable M3 sign-off log)
-> - *Final PCB trace routing, fabrication, and bench characterization remain pending M1 guide sign-off.*
-
-### Design Principles
-
-- Pure-analog PWM control using the ADI `LT3757A` (zero microcontroller or firmware in the loop).
-- Galvanically isolated flyback architecture (`EFD20 N87`, `10:100:8`).
-- Independent secondary-side (`LM339`) and primary-side (`8 T` auxiliary winding) overvoltage protection.
-- Zero high-voltage breadboarding.
-- PCB insulation and clearance designed to **IPC-2221B / IEC 61010-1**, targeting `≥ 6.0 mm` primary-to-secondary creepage and clearance.
-
-### Provisional Specifications (Pending M1 Spec Freeze)
-
-The following five parameters require engineering-guide sign-off at the **M1 Spec Freeze review** ([05_reports/IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf](05_reports/IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf)) before being locked for PCB layout and long-lead procurement:
-
-| # | Parameter | Current Baseline Value | Freeze Status |
-| :---: | :--- | :--- | :--- |
-| 1 | **Output Current Target** | `1.0 mA` (`0.2–1.0 mA` step tested) | **Pending M1 Spec Freeze** |
-| 2 | **Maximum Output Power Target** | `1.0 W` at `1000 V` DC | **Pending M1 Spec Freeze** |
-| 3 | **Intended Detector Load** | GM tube, PMT, or ionization chamber | **Pending M1 Spec Freeze** |
-| 4 | **Output Ripple Ceiling** | Simulated `6.6–147.4 mVpp` (`< 500 mVpp` target) | **Pending M1 Spec Freeze** |
-| 5 | **Final OVP Ceiling** | `~1080 V` secondary (`LM339`) / `~1371 V` primary backup (`Aux`) | **Pending M1 Spec Freeze** |
+<p align="center">
+  <img src="https://img.shields.io/badge/Architecture-Pure%20Analog-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Control-Closed%20Loop-success?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Simulation-LTspice%207%2F7%20PASS-brightgreen?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Schematic-0%20ERC%20Errors-success?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/PCB%20Floorplan-0%20DRC%20Violations-success?style=for-the-badge" />
+</p>
 
 ---
 
-## 1. System Architecture
+## 1. Project Overview
 
-### 1.1 Functional Block Diagram
+This repository documents the design, simulation, transformer engineering, schematic development, PCB floorplanning, and safety preparation of a **pure-analog, closed-loop high-voltage DC–DC power supply**.
 
-```mermaid
-flowchart LR
-    A["5–24 V DC Input"] --> B["Input Bulk Cap + LDO/Iso Bias<br/>(MCP1792T-3302E/DB + B0312S-1WR3)"]
-    A --> C["LT3757A Analog PWM Controller<br/>(100 kHz DCM + VC Linearizer)"]
-    C --> D["150 V N-MOSFET + RCD Snubber"]
-    D --> E["EFD20 N87 Flyback Transformer<br/>(Lp = 33 µH, 10:100:8)"]
+The converter accepts a variable low-voltage DC input and generates an adjustable high-voltage DC output without using a microcontroller or digital control architecture.
 
-    E --> F["150 Ω Surge + 4-Stage CW<br/>(10 nF / 2 kV, UF4007)"]
-    F --> G["2-Stage RC Post-Filter<br/>2×(2.2 kΩ / 22 nF) + 50 MΩ Bleeder"]
-    G --> H["500–1000 V DC Output"]
+The design combines a deep Discontinuous Conduction Mode (DCM) flyback converter, a four-stage Cockcroft–Walton (CW) voltage multiplier, isolated analog feedback, and independent primary-side overvoltage protection.
 
-    F --> J["100 MΩ HV Divider (4×25 MΩ)<br/>+ Buffered 1000:1 Scope Monitor"]
-    J --> K["OP07 Type-II PI + TL431 10-Turn Dial<br/>+ PC817 Optocoupler (/15 kΩ)"]
-    K --> C
+The engineering workflow covers analytical calculations, LTspice verification, transformer design, KiCad schematic development, PCB isolation planning, and controlled high-voltage bring-up preparation.
 
-    J --> L["LM339 Quad Comparator<br/>(OVP ~1080 V + 3 Status LEDs)"]
-    L --> K
+### Key Specifications
 
-    E --> O["8 T Auxiliary Winding<br/>(VIN-Independent Pk-Pk Rectifier)"]
-    O --> P["Primary Backup OVP (6.8 V Zener)<br/>-> SHDN/UVLO < 1.22 V"]
-    P --> C
+| Parameter | Specification |
+|---|---|
+| Input Voltage | 5–24 V DC |
+| Output Voltage | 500–1000 V DC adjustable |
+| Output Adjustment | 10-turn RV1 potentiometer |
+| Adjustment Scale | 50 V/turn |
+| Control Architecture | Pure analog PWM |
+| Feedback | Closed-loop isolated feedback |
+| Switching Controller | LT3757A |
+| Switching Frequency | 100 kHz |
+| Converter Topology | Deep-DCM Flyback |
+| Voltage Multiplier | 4-stage Cockcroft–Walton |
+| Isolation | ≥ 6.0 mm primary-to-secondary |
+| PCB | 2-layer, 2 oz copper, ENIG |
+
+### Project Guides
+
+- **External Guide:** Ramesh Sanga Sir (IGCAR)
+- **Academic Guide:** Hemakumar Sir (PTU)
+
+---
+
+## 2. System Architecture
+
+The system uses a high-frequency flyback converter followed by a four-stage Cockcroft–Walton multiplier to achieve the required high-voltage output.
+
+The output is regulated through an isolated analog feedback loop, while an independent auxiliary-winding protection circuit monitors primary-side conditions.
+
+### Converter Architecture
+
+```text
+             5–24 V DC INPUT
+                    |
+                    v
+          +-------------------+
+          | Input Protection |
+          | & Conditioning   |
+          +-------------------+
+                    |
+                    v
+          +-------------------+
+          | LT3757A Controller|
+          | 100 kHz PWM       |
+          | Deep-DCM Flyback  |
+          +-------------------+
+                    |
+                    v
+          +-------------------+
+          | EFD20 Flyback     |
+          | Transformer       |
+          | 10:100:8          |
+          +-------------------+
+                    |
+                    v
+          +-------------------+
+          | 4-Stage           |
+          | Cockcroft-Walton  |
+          | Multiplier        |
+          +-------------------+
+                    |
+                    v
+          +-------------------+
+          | HV RC Post-Filter |
+          | 2-Stage           |
+          +-------------------+
+                    |
+                    v
+          500–1000 V DC OUTPUT
+                    |
+                    |
+          +---------v---------+
+          | Isolated Feedback |
+          | OP07 + PC817      |
+          +-------------------+
+                    |
+                    v
+          +-------------------+
+          | Analog PWM Control|
+          +-------------------+
+
+ Independent Protection:
+ Primary Auxiliary Winding
+          |
+          v
+ VIN-Independent Peak-to-Peak
+ Primary Auxiliary OVP
+          |
+          v
+       SHDN Protection
 ```
 
-### 1.2 Key Design Parameters (`v5.cir` & KiCad `v1.2`)
+### Main Functional Blocks
 
-| Subsystem | Component / Configuration | Verified Design Parameters |
-| :--- | :--- | :--- |
-| **PWM Controller** | ADI `LT3757A` (`U1`) | `100 kHz` DCM (`R_T = 100 kΩ`), `C_SS = 10 nF`, `C_VC = 4.7 nF` |
-| **VC Loop Linearizer** | `R22` / `R23` + `R20` (`PC817` LED) | `R_VC_PU = 47 kΩ` (`INTVCC`), `R_VC_DN = 15 kΩ`, `R_LED = 15 kΩ` |
-| **Primary Power Stage** | `150 V` Logic-Level N-MOSFET (`Q1`) | `R_sense = 56 mΩ (1 W)`, RCD snubber `2.2 kΩ (1 W)` / `4.7 nF (250 V)` |
-| **Flyback Magnetics** | `EFD20/10/7` `N87` (`T1`) | `L_p = 33 µH`, `10:100:8`, `l_g = 0.089 mm`, `B_max = 190 mT` (`51%` margin) |
-| **HV Multiplier** | `150 Ω` surge + 4-Stage Cockcroft–Walton | `8 × 10 nF / 2 kV` ceramic disc, `8 × UF4007` ultrafast diodes |
-| **Post-Filter & Bleeder** | 2-Stage RC filter + series bleeder | `2 × (2.2 kΩ / 22 nF, 2 kV)` (`-59.3 dB` @ `100 kHz`), `2 × 25 MΩ` bleeder |
-| **HV Feedback Divider** | 4-element series HV chain | `4 × 25 MΩ` (`100 MΩ`) / `250.63 kΩ 0.1%` // `47 pF` (`2.50 V` @ `1000 V`) |
-| **Analog PI Error Amp** | `OP07` (`U3`) + `PC817` (`U2`) | Type-II PI (`47 kΩ + 33 nF`), `R21 = 1 kΩ` isolator |
-| **Isolated `+12 V` Bias** | `MCP1792T-3302E/DB` (`U6`) + `B0312S-1WR3` (`U5`) | `5–24 V → 3.3 V` SOT-223 LDO (`≥250 mm²` 2 oz GND pour) → `1 W` `3 kV` iso `+12 V` |
-| **Setpoint Dial & Ref** | `TL431` (`U7`) + 10-turn `10 kΩ` pot (`RV1`) | `2.50 V` ref + `10 kΩ` stop (`R26`) → `1.25–2.50 V` (`500–1000 V`, `50 V/turn`) |
-| **Scope Monitor** | `OP07` follower (`U8`) + `15 kΩ / 10 kΩ 0.1%` | Buffered `1000:1` test point (`J3`, `1.000 V = 1000 V`) |
-| **Secondary OVP & LEDs** | Quad `LM339` (`U4A`–`U4D`) | `U4A`: `~1080 V` OVP (`2.70 V` ref); `U4B`–`U4D`: `HV > 50 V` Amber, `HV Ready` Green, `OVP` Red |
-| **Primary Backup OVP** | `8 T` Aux winding + Pk-Pk rectifier | `1 kΩ / 1 nF` blanking + `22 nF` / `2×1N4148` + `11 kΩ / 10 kΩ` + `6.8 V` Zener → `SHDN/UVLO` |
+| Subsystem | Implementation |
+|---|---|
+| PWM Controller | LT3757A |
+| Switching Stage | 100 kHz deep-DCM flyback |
+| Transformer | TDK EFD20 N87 |
+| Voltage Multiplication | Four-stage Cockcroft–Walton |
+| Output Filtering | Two-stage HV RC filter |
+| Error Amplifier | OP07 |
+| Isolation Feedback | PC817 optocoupler |
+| Output Reference | TL431 |
+| Voltage Adjustment | 10-turn RV1 |
+| Independent OVP | Primary auxiliary peak-to-peak detection |
 
 ---
 
-## 2. Automated LTspice 26 Validation (`v5.cir` — **7/7 PASS**)
+## 3. Fixed and Provisional Specifications
 
-All seven worst-case operating, fault, and transient load-step corners are executed automatically via [04_scripts/run_igcar_sim_suite.py](04_scripts/run_igcar_sim_suite.py) against the native `LT3757A` netlist [02_ltspice/IGCAR_HV_LT3757A_1000V_1mA_DCM_v5.cir](02_ltspice/IGCAR_HV_LT3757A_1000V_1mA_DCM_v5.cir).
+The design distinguishes between confirmed architectural requirements and specifications awaiting the M1 specification freeze.
 
-### 2.1 Simulation Results Summary ([sim_summary.csv](05_reports/sim_summary.csv))
+### Fixed Specifications
 
-| Test Corner | Mode / Target | Vout Mean | Ripple | MOSFET Vds Max | Ipri Peak | Regulation / Protection Notes | Status |
-| :--- | :--- | ---: | ---: | ---: | ---: | :--- | :---: |
-| **T1: `5 V → 1000 V`** (Max Duty) | `1000 V`, `1.0 mA` | `991.32 V` | **`37.11 mVpp`** | `57.14 V` | `3.169 A` | `Err = 0.87%` | **PASS** |
-| **T2: `24 V → 1000 V`** (Max Stress) | `1000 V`, `1.0 mA` | `991.56 V` | **`94.83 mVpp`** | `90.57 V` | `4.394 A` | `Err = 0.84%` | **PASS** |
-| **T3: `5 V → 500 V`** (Min Output) | `500 V`, `1.0 mA` | `491.51 V` | **`6.62 mVpp`** | `57.23 V` | `3.172 A` | `Err = 1.70%` | **PASS** |
-| **T4: `24 V → 500 V`** (Min Duty) | `500 V`, `1.0 mA` | `491.97 V` | **`147.43 mVpp`** | `90.90 V` | `4.403 A` | `Err = 1.61%` | **PASS** |
-| **T5: `12 V → 1000 V`** (Min CTR `0.4`) | `1000 V`, `1.0 mA` | `992.39 V` | **`27.62 mVpp`** | `67.35 V` | `3.688 A` | `Err = 0.76%` | **PASS** |
-| **T6: `12 V` Opto-Open Fault** | Primary Aux OVP | `1363.05 V` | — | `67.39 V` | `3.696 A` | `Peak HV = 1370.9 V`, `SHDN_min = 0.92 V` | **PASS** |
-| **T7: `12 V → 1000 V` Load Step** | `0.2 ↔ 1.0 mA` | `996.29 V` | `178.09 mVpp` | `67.16 V` | `3.675 A` | `Droop = 10.10 V`, `Ovr = 10.24 V`, `Hi = 991.7 V` | **PASS** |
+| Parameter | Confirmed Requirement |
+|---|---|
+| Input | 5–24 V DC |
+| Output | 500–1000 V DC adjustable |
+| Regulation Architecture | Pure analog closed-loop |
+| PWM Generation | Analog |
+| Microcontroller | Not used |
+| Primary-to-Secondary Isolation | ≥ 6.0 mm |
+| Output Adjustment | 10-turn RV1, 50 V/turn |
 
-*Peak MOSFET drain stress stayed at `≤ 90.9 V` across all corners (`~59 V` margin on a `150 V` MOSFET). These are SPICE simulation results, not physical hardware measurements.*
+### Pending M1 Specification Freeze
 
-### 2.2 Simulation Waveform Gallery
+The following five parameters remain provisional:
 
-<details>
-<summary><b>View Verified LTspice v5 Waveforms (T1–T7)</b></summary>
+| Parameter | Provisional Definition |
+|---|---|
+| Detector Load | GM tube / PMT / Ionization chamber |
+| Maximum Output Current | 1 mA / 1 W working baseline |
+| Ripple Ceiling | Pending confirmation |
+| Regulation Target | Pending confirmation |
+| Final OVP Threshold | Pending confirmation |
 
-#### T1: 5 V → 1000 V (Max Duty — 37.1 mVpp Ripple)
-![T1 Simulation](05_reports/plots/T1_5V_1000V_MaxDuty.png)
+**Important:** The 1 mA / 1 W operating point is a working baseline, not a finalized output rating. Simulation results must not be interpreted as confirmation of the final detector-load specification.
 
-#### T2: 24 V → 1000 V (Max Stress — 94.8 mVpp Ripple)
-![T2 Simulation](05_reports/plots/T2_24V_1000V_MaxStress.png)
+### Pre-Routing Hardware Review
 
-#### T3: 5 V → 500 V (Min Output — 6.6 mVpp Ripple)
-![T3 Simulation](05_reports/plots/T3_5V_500V_MinOut.png)
+Two hardware decisions remain open before final copper routing:
 
-#### T4: 24 V → 500 V (Min Duty — 147.4 mVpp Ripple)
-![T4 Simulation](05_reports/plots/T4_24V_500V_MinDuty.png)
+1. **J2 HV Output Connector:** Confirm the appropriate connector between a 5.08 mm terminal block, SHV coaxial jack, or 7.62/10.16 mm HV terminal block.
+2. **U5 Isolated DC-DC Upgrade:** Review the existing B0312S-1WR3 SIP-4 footprint against a wide-creepage SIP-7/SMD isolated DC-DC alternative, such as the TRACO TEA1-xxxxHI series.
 
-#### T5: 12 V → 1000 V (Min CTR 0.4 — 27.6 mVpp Ripple)
-![T5 Simulation](05_reports/plots/T5_12V_1000V_MinCTR.png)
-
-#### T6: 12 V Opto-Open Fault (Primary Aux OVP Shutdown)
-![T6 Simulation](05_reports/plots/T6_12V_Fault_OptoOpen.png)
-
-#### T7: 12 V → 1000 V Load Step (0.2 ↔ 1.0 mA Transient)
-![T7 Simulation](05_reports/plots/T7_12V_1000V_LoadStep.png)
-
-</details>
+Final copper routing and Gerber export remain intentionally held pending M1 specification freeze.
 
 ---
 
-## 3. KiCad 10 Schematic (`v1.2`) & Sourced BOM
+## 4. LTspice Simulation and Verification
 
-| Parameter | Details |
-| :--- | :--- |
-| **EDA Software** | KiCad 10 (`kicad-cli` automated ERC & BOM export) |
-| **Schematic File** | [03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_sch](03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_sch) |
-| **Revision & Sheet** | **`v1.2`** · `A2` sheet · 6 functional zones · **`92` components** |
-| **ERC Status** | **`0 Errors`** ([05_reports/fab/erc_report.txt](05_reports/fab/erc_report.txt)) |
-| **Thermal Management** | `U6` (`MCP1792T-3302E/DB`, `SOT-223-3_TabPin2`) rated for `~1.3 W` at `24 V` with `≥ 250 mm²` 2 oz GND copper pour + thermal vias on Tab Pin 2 |
-| **BOM Exports** | Auto-exported [05_reports/fab/bom.csv](05_reports/fab/bom.csv) · Sourced MPNs + India backups in [05_reports/fab/bom_sourced.csv](05_reports/fab/bom_sourced.csv) |
+The converter has undergone seven LTspice verification scenarios.
+
+**Simulation File:**
+
+`02_ltspice/IGCAR_HV_LT3757A_1000V_1mA_DCM_v5.cir`
+
+**Verification Status: 7/7 PASS**
+
+### 4.1 Control Loop and Protection Upgrades
+
+The verified simulation incorporates the following improvements:
+
+**PC817 / Voltage-Control Summing Node**
+
+| Component / Parameter | Value |
+|---|---:|
+| Optocoupler LED Resistor | 15 kΩ |
+| R_VC_PU | 47 kΩ |
+| R_VC_DN | 15 kΩ |
+| G_OP07 | 100 µS |
+| R_OP_Z | 47 kΩ |
+| C_OP_INT | 33 nF |
+| C_OP_HF | 4.7 nF |
+
+**HV Output Filtering**
+
+| Parameter | Value |
+|---|---:|
+| Filter Stages | 2 |
+| Resistance | 2.2 kΩ |
+| Capacitance | 22 nF |
+| Attenuation at 100 kHz | -59.3 dB |
+
+**Independent Primary Auxiliary OVP**
+
+| Parameter | Value |
+|---|---:|
+| C_AUX_AC | 22 nF |
+| Upper Divider Resistor | 11 kΩ |
+| Lower Divider Resistor | 10 kΩ |
+| Protection Method | VIN-independent peak-to-peak detection |
+
+### 4.2 Simulation Results
+
+The following results are extracted from:
+
+`05_reports/sim_summary.csv`
+
+| Test | Operating Condition | Vout / Mean | Ripple / Peak | Vds Max | Primary Peak Current | Error | Result |
+|---|---|---:|---:|---:|---:|---:|---|
+| T1 | 5 V, 1000 V, Maximum Duty | 991.32 V | 37.11 mVpp | 57.14 V | 3.169 A | 0.87% | PASS |
+| T2 | 24 V, 1000 V, Maximum Stress | 991.56 V | 94.83 mVpp | 90.57 V | 4.394 A | 0.84% | PASS |
+| T3 | 5 V, 500 V, Minimum Output | 491.51 V | 6.62 mVpp | 57.23 V | 3.172 A | 1.70% | PASS |
+| T4 | 24 V, 500 V, Minimum Duty | 491.97 V | 147.43 mVpp | 90.90 V | 4.403 A | 1.61% | PASS |
+| T5 | 12 V, 1000 V, Minimum CTR | 992.39 V | 27.62 mVpp | 67.35 V | 3.688 A | 0.76% | PASS |
+| T6 | 12 V, Optocoupler Open Fault | 1363.05 V Mean | 1370.9 V Peak | 67.39 V | — | — | PASS |
+| T7 | 12 V, Load Step | 996.29 V | 178.09 mVpp | 67.16 V | — | — | PASS |
+
+**Additional T6 protection result:**
+
+- SHDN minimum voltage: 0.92 V.
+
+**Additional T7 transient results:**
+
+- Load transition: 0.2 ↔ 1.0 mA.
+- Output droop: 10.10 V.
+- Output overshoot: 10.24 V.
+
+These results represent circuit simulation performance under the specified test conditions, not measured hardware performance.
+
+### 4.3 Simulation Waveform Gallery
+
+All seven simulation waveform images are available in `05_reports/plots/`.
+
+<table>
+<tr>
+<td width="50%">
+<strong>T1 – 5 V / 1000 V Maximum Duty</strong><br>
+<img src="05_reports/plots/T1_5V_1000V_MaxDuty.png" width="100%">
+</td>
+<td width="50%">
+<strong>T2 – 24 V / 1000 V Maximum Stress</strong><br>
+<img src="05_reports/plots/T2_24V_1000V_MaxStress.png" width="100%">
+</td>
+</tr>
+<tr>
+<td width="50%">
+<strong>T3 – 5 V / 500 V Minimum Output</strong><br>
+<img src="05_reports/plots/T3_5V_500V_MinOut.png" width="100%">
+</td>
+<td width="50%">
+<strong>T4 – 24 V / 500 V Minimum Duty</strong><br>
+<img src="05_reports/plots/T4_24V_500V_MinDuty.png" width="100%">
+</td>
+</tr>
+<tr>
+<td width="50%">
+<strong>T5 – 12 V / 1000 V Minimum CTR</strong><br>
+<img src="05_reports/plots/T5_12V_1000V_MinCTR.png" width="100%">
+</td>
+<td width="50%">
+<strong>T6 – Optocoupler Open Fault</strong><br>
+<img src="05_reports/plots/T6_12V_Fault_OptoOpen.png" width="100%">
+</td>
+</tr>
+<tr>
+<td width="50%">
+<strong>T7 – Load-Step Response</strong><br>
+<img src="05_reports/plots/T7_12V_1000V_LoadStep.png" width="100%">
+</td>
+<td width="50%">
+</td>
+</tr>
+</table>
 
 ---
 
-## 4. Analytical Design & `EFD20` Magnetics (`01_calcs/`)
+## 5. Transformer Design and Magnetics
 
-- **[01_calcs/hv_design_calcs.py](01_calcs/hv_design_calcs.py):** Reproducible Python verification of 4-corner DCM operation (`D_tot = 0.374–0.753`), `EFD20/10/7` `N87` center-leg air gap (`l_g = 0.089 mm`, `A_L = 330 nH/T²`), peak flux density (`B_max = 190.1 mT` at IC current limit → `51.3%` margin below `390 mT` at `100°C`), copper skin depth (`δ = 0.231 mm`), window fill (`K_u = 14.3%`), Cockcroft–Walton load droop (`50.0 V` at `1 mA`), post-filter attenuation (`-59.3 dB` at `100 kHz`), and RCD snubber loss.
-- **[01_calcs/EFD20_Transformer_Winding_Spec.md](01_calcs/EFD20_Transformer_Winding_Spec.md):** Complete layer-by-layer winding buildup (`2 × AWG 28` primary, `AWG 36` 3-layer HV secondary with `3.0 mm` margin tape + inter-layer Kapton, `AWG 32` auxiliary), pinout/dot convention, and electrical/Hi-Pot acceptance criteria (`≥ 3.0 kVrms` for `60 s`).
+The flyback transformer is designed around a TDK EFD20 N87 ferrite core.
+
+The transformer design calculations and winding specifications are maintained in:
+
+- `01_calcs/hv_design_calcs.py`
+- `01_calcs/EFD20_Transformer_Winding_Spec.md`
+
+### 5.1 Core and Bobbin
+
+| Parameter | Specification |
+|---|---|
+| Core Manufacturer | TDK |
+| Core Type | EFD20 |
+| Core Material | N87 |
+| Bobbin | B66418B1010D001 |
+| Bobbin Configuration | 10-pin horizontal |
+
+### 5.2 Winding Specifications
+
+| Parameter | Value |
+|---|---:|
+| Primary Turns | 10 |
+| Secondary Turns | 100 |
+| Auxiliary Turns | 8 |
+| Turns Ratio | 10:100:8 |
+| Primary Inductance (L_p) | 33.0 µH ±10% |
+| Secondary Inductance (L_s) | 3.30 mH |
+| Auxiliary Inductance (L_aux) | 21.1 µH |
+| Leakage Inductance (L_lk) | ≤ 0.85 µH |
+| A_L | 330 nH/T² |
+| Center-Leg Air Gap | 0.089 mm |
+
+### 5.3 Magnetic Operating Conditions
+
+| Parameter | Value |
+|---|---:|
+| Switching Frequency | 100 kHz |
+| Operating Mode | Deep DCM |
+| Total Duty Ratio (D_tot) | 0.374–0.753 |
+| Maximum Flux Density (B_max) | 190.1 mT |
+| IC Current Limit Operating Point | 51.3% margin below 390 mT at 100°C |
+| Window Fill Factor (K_u) | 14.3% |
+
+### 5.4 Transformer Insulation Requirements
+
+| Parameter | Specification |
+|---|---|
+| Insulation Margin | 3.0 mm margin tape |
+| Insulation Material | 3-layer Kapton tape |
+| Hi-Pot Test | ≥ 3.0 kVrms / 60 s |
+| Hi-Pot Leakage | < 0.5 mA |
+| Insulation Resistance | ≥ 100 MΩ at 1000 V DC |
+
+The transformer winding and insulation requirements are documented separately for manufacturing and inspection reference.
 
 ---
 
-## 5. Repository Structure
+## 6. KiCad Schematic Design
+
+The electrical schematic is developed in KiCad 10.
+
+**Schematic File:**
+
+`03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_sch`
+
+### 6.1 Schematic Verification
+
+| Parameter | Result |
+|---|---|
+| Schematic Size | A2 |
+| Design Zones | 6 |
+| Total Components | 92 |
+| LTspice Synchronization | 1:1 with v5.cir |
+| ERC Errors | 0 |
+| ERC Warnings | 0 |
+
+ERC verification report:
+
+`05_reports/fab/erc_report.txt`
+
+### 6.2 Key Schematic Subcircuits
+
+| Reference | Component / Function |
+|---|---|
+| U5 | B0312S-1WR3 isolated 12 V supply |
+| U6 | MCP1792T-3302E/DB thermal-upgraded regulator |
+| U7 | TL431 reference and regulation |
+| RV1 | 10-turn output voltage adjustment |
+| U8 | OP07 buffered 1000:1 voltage monitor |
+| J3 | Buffered voltage monitoring output |
+| LM339 | Three-LED system status indication |
+
+### 6.3 Thermal Design – U6
+
+The U6 regulator uses the MCP1792T-3302E/DB in an SOT-223-3_TabPin2 package.
+
+The PCB reserves:
+
+- Approximately 410 mm² thermal area.
+- 2 oz GND thermal copper.
+- At least 250 mm² required thermal pour.
+- Approximately 1.3 W thermal design condition at 24 V.
+
+### 6.4 OVP and Status Indication
+
+The schematic incorporates:
+
+- 2.70 V OVP divider.
+- TL431-based analog reference.
+- OP07 buffered 1000:1 HV monitor.
+- LM339-based three-LED status indication.
+
+| LED | Indication |
+|---|---|
+| Amber | HV > 50 V |
+| Green | HV Ready |
+| Red | OVP Trip |
+
+---
+
+## 7. PCB Floorplan and High-Voltage Isolation
+
+The PCB floorplan is developed in KiCad as a two-layer board with high-voltage isolation and mechanical separation incorporated into the layout.
+
+**PCB Files:**
+
+- `03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_pcb`
+- `03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_dru`
+
+### 7.1 PCB Specifications
+
+| Parameter | Specification |
+|---|---|
+| Board Dimensions | 100 × 80 mm |
+| Board Layers | 2 |
+| Copper Weight | 2 oz |
+| Surface Finish | ENIG |
+| Board Shape | Rounded |
+| Mounting Holes | 4 × isolated M3 NPTH |
+| Isolation Slots | 3.0 mm milled air-gap slots |
+| Primary-to-Secondary Isolation | ≥ 6.0 mm |
+| HV-to-HV Clearance | ≥ 3.0 mm |
+
+### 7.2 Isolation and Layout Features
+
+The PCB floorplan incorporates:
+
+1. Dedicated primary-to-secondary isolation barrier.
+2. 6.0 mm F.Cu/B.Cu keepout zone.
+3. Custom isolation rules through `ISO_BARRIER_KEEPOUT`.
+4. 3.0 mm milled air-gap slots on Edge.Cuts.
+5. Linear four-stage Cockcroft–Walton multiplier.
+6. 3.55 mm pad-to-pad clearance in the CW multiplier.
+7. Linear high-voltage feedback string.
+8. Four isolated M3 mounting holes.
+9. High-voltage warning silkscreen.
+
+**PCB Safety Warning:**
+
+`CAUTION: 1000 V DC — NO LIVE PROBING`
+
+### 7.3 PCB Floorplan Preview
+
+![KiCad HV PCB Floorplan Preview](05_reports/plots/pcb_floorplan_preview.png)
+
+### 7.4 Custom KiCad Library
+
+Custom footprints are maintained in:
+
+`03_kicad/IGCAR_HV_Supply/igcar_hv.pretty/`
+
+The library includes:
+
+**EFD20 Transformer Footprint**
+
+- Custom 10-pin horizontal footprint.
+- 3.75 mm pin pitch.
+- 17.5 mm primary-to-secondary row spacing.
+- Pin 6 = SEC−.
+- Pin 10 = SEC+.
+- 15.0 mm HV pin creepage.
+
+**Mornsun Isolated DC-DC Footprint**
+
+- B0312S-1WR3 SIP-4 footprint.
+
+### 7.5 PCB Design Rule Verification
+
+The PCB floorplan has undergone DRC verification.
+
+| Verification Parameter | Result |
+|---|---|
+| Components | 92 |
+| Nets | 54 |
+| Clearance Violations | 0 |
+| Creepage Violations | 0 |
+| Courtyard Violations | 0 |
+| Keepout Violations | 0 |
+| Parity Violations | 0 |
+| Expected Pre-Routing Unconnected Items | 171 |
+
+Custom `.kicad_dru` rules have also been verified using a negative self-test.
+
+**Important:** The 171 unconnected items are expected in the intentionally unrouted floorplan. Zero DRC violations do not indicate a completed routed PCB.
+
+---
+
+## 8. Safety and High-Voltage Bring-Up Procedure
+
+High-voltage testing requires controlled laboratory procedures, suitable isolation, and verified discharge conditions.
+
+The project includes a dedicated bring-up and safety document:
+
+`05_reports/HV_Bringup_and_Safety_SOP.md`
+
+### 8.1 Pre-Power Inspection
+
+The SOP includes:
+
+- IPA flux audit.
+- Transformer LCR verification.
+- Transformer turns-ratio verification.
+- 3.0 kVrms Hi-Pot inspection.
+- PCB isolation inspection.
+
+### 8.2 Three-Stage Bring-Up
+
+The prescribed bring-up process is divided into three stages.
+
+| Stage | Description |
+|---|---|
+| Stage 1 | Primary housekeeping |
+| Stage 2 | Secondary analog control |
+| Stage 3 | Current-limited HV ramp |
+
+### 8.3 Protection Verification
+
+The procedure includes a controlled auxiliary OVP fault test to verify the independent primary-side protection architecture.
+
+### 8.4 Output Discharge Requirements
+
+For the 27 nF v1.2 output capacitance, the SOP documents the open-circuit bleed-down calculations:
+
+| Parameter | Value |
+|---|---:|
+| Output Capacitance | 27 nF |
+| Time Constant | 0.90 s |
+| Discharge Time to <50 V | 2.70 s |
+| Mandatory Waiting Period | ≥ 15 s |
+| Final Probe Verification | < 5 V |
+| Discharge Wand | 1 MΩ / 5 W |
+
+The procedure also includes a 25-line printable M3 laboratory sign-off log covering P-01 to F-03.
+
+**Safety Notice:** Never perform live probing of the high-voltage section. Follow the complete bring-up SOP, verify the output voltage with an appropriately rated HV probe, and use the specified discharge procedure before handling the circuit.
+
+---
+
+## 9. Repository Structure
+
+The repository is organized into engineering calculations, simulation, PCB design, automation scripts, and verification reports.
 
 ```text
 igcar-hv-supply/
+│
 ├── 01_calcs/
-│   ├── hv_design_calcs.py                     # 4-corner DCM, EFD20 core, CW droop & snubber calcs
-│   └── EFD20_Transformer_Winding_Spec.md      # Fabrication-ready 10:100:8 transformer winding spec
+│   ├── hv_design_calcs.py
+│   └── EFD20_Transformer_Winding_Spec.md
+│
 ├── 02_ltspice/
-│   ├── IGCAR_HV_LT3757A_1000V_1mA_DCM_v4.cir  # Locked Phase 1 baseline (6/6 PASS)
-│   └── IGCAR_HV_LT3757A_1000V_1mA_DCM_v5.cir  # Phase 2 low-ripple + load-step netlist (7/7 PASS)
+│   └── IGCAR_HV_LT3757A_1000V_1mA_DCM_v5.cir
+│
 ├── 03_kicad/
 │   └── IGCAR_HV_Supply/
-│       ├── IGCAR_HV_Supply.kicad_sch          # KiCad 10 v1.2 schematic (A2, 6 zones, 0 ERC errors)
-│       ├── IGCAR_HV_Supply.kicad_pcb          # 100x80mm 2oz 92-part 3-zone HV PCB floorplan
-│       ├── IGCAR_HV_Supply.kicad_pro          # HV netclasses (Default/Primary_Power/HV_Stage/Isolation_Barrier)
-│       ├── IGCAR_HV_Supply.kicad_dru          # IPC-2221B / IEC 61010-1 custom HV DRC rules
-│       └── igcar_hv.pretty/                   # Local custom footprints (EFD20 10-pin & B0312S-1WR3)
+│       ├── IGCAR_HV_Supply.kicad_sch
+│       ├── IGCAR_HV_Supply.kicad_pcb
+│       ├── IGCAR_HV_Supply.kicad_pro
+│       ├── IGCAR_HV_Supply.kicad_dru
+│       └── igcar_hv.pretty/
+│
 ├── 04_scripts/
-│   ├── run_igcar_sim_suite.py                 # Parallel 7-test LTspice 26 runner & plotter
-│   ├── upgrade_kicad_sch_v12.py               # Reproducible v1.1 -> v1.2 schematic builder
-│   └── build_kicad_release.bat                # Automated KiCad 10 DRC, Gerber, Drill & BOM export
-├── 05_reports/
-│   ├── IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf  # M1 Spec Freeze review sheet
-│   ├── HV_Bringup_and_Safety_SOP.md           # Staged M3 HV bring-up, 1 kV safety SOP & sign-off log
-│   ├── sim_summary.csv                        # 7/7 LTspice v5 summary metrics
-│   ├── plots/                                 # T1–T7 waveforms + PCB floorplan preview PNG/SVG
-│   └── fab/
-│       ├── erc_report.txt                     # KiCad 10 ERC report (0 Errors)
-│       ├── drc_report.txt                     # KiCad 10 HV DRC report (0 clearance/courtyard errors)
-│       ├── bom.csv                            # Auto-exported 92-part KiCad BOM
-│       └── bom_sourced.csv                    # Sourced 55-line BOM (DigiKey/Mouser + India backups)
-└── README.md
+│   ├── run_igcar_sim_suite.py
+│   └── build_kicad_release.bat
+│
+└── 05_reports/
+    ├── IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf
+    ├── HV_Bringup_and_Safety_SOP.md
+    ├── sim_summary.csv
+    │
+    ├── plots/
+    │   ├── T1_5V_1000V_MaxDuty.png
+    │   ├── T2_24V_1000V_MaxStress.png
+    │   ├── T3_5V_500V_MinOut.png
+    │   ├── T4_24V_500V_MinDuty.png
+    │   ├── T5_12V_1000V_MinCTR.png
+    │   ├── T6_12V_Fault_OptoOpen.png
+    │   ├── T7_12V_1000V_LoadStep.png
+    │   └── pcb_floorplan_preview.png
+    │
+    └── fab/
+        ├── bom_sourced.csv
+        ├── erc_report.txt
+        └── drc_report.txt
 ```
 
 ---
 
-## 6. Windows CLI Quick Start
+## 10. Engineering Documentation
 
-### Prerequisites
-- Windows 10/11, **LTspice 26**, **KiCad 10**, **Python 3** (`spicelib`, `numpy`, `pandas`, `matplotlib`), **Git**
+The following documents provide additional technical details and verification evidence.
 
-```powershell
-# 1. Run the 7-test LTspice 26 validation suite (parallel)
-python .\04_scripts\run_igcar_sim_suite.py --workers 4
+| Document | Description |
+|---|---|
+| [M1 Specification Freeze Sheet](05_reports/IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf) | Project specification and pending design decisions |
+| [HV Bring-Up and Safety SOP](05_reports/HV_Bringup_and_Safety_SOP.md) | Inspection, testing, protection, and discharge procedure |
+| [Transformer Winding Specification](01_calcs/EFD20_Transformer_Winding_Spec.md) | EFD20 transformer construction and insulation requirements |
+| [Sourced BOM](05_reports/fab/bom_sourced.csv) | 55 grouped MPN lines across all 92 components |
+| [ERC Verification Report](05_reports/fab/erc_report.txt) | KiCad schematic electrical rule verification |
+| [DRC Verification Report](05_reports/fab/drc_report.txt) | KiCad PCB design rule verification |
 
-# 2. Run analytical DCM, EFD20 core & CW design calculations
-python .\01_calcs\hv_design_calcs.py
+---
 
-# 3. Run KiCad 10 automated ERC/DRC/BOM export
-.\04_scripts\build_kicad_release.bat
+## 11. Reproduction and Verification
+
+The repository includes Python scripts and native engineering files to reproduce the analytical calculations, simulation suite, and KiCad verification.
+
+### 11.1 Transformer Design Calculations
+
+```bash
+python 01_calcs/hv_design_calcs.py
 ```
 
----
+### 11.2 LTspice Simulation Suite
 
-## 7. Development Milestones
+```bash
+python 04_scripts/run_igcar_sim_suite.py
+```
 
-| Milestone | Description | Status |
-| :---: | :--- | :---: |
-| **M1** | Literature review, M1 Spec Freeze Sheet (`v2`) & guide sign-off | **Ready for Review** |
-| **BOM Freeze** | Post-M1 spec lock & long-lead HV component order (`bom_sourced.csv`) | Pending M1 |
-| **M2** | KiCad 10 HV PCB layout, IPC-2221B / IEC 61010-1 clearance review & 0-error DRC | Pending M1 |
-| **M3** | Staged `500–1000 V` hardware characterization & dual-OVP bench validation | Pending M2 |
-| **M4** | Final report, presentation & IGCAR / PTU viva demonstration | Pending M3 |
+### 11.3 KiCad Schematic ERC
 
----
+```bash
+kicad-cli sch erc --exit-code-violations 03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_sch
+```
 
-## 8. High-Voltage Safety Notice
+### 11.4 KiCad PCB DRC
 
-**WARNING: HIGH VOLTAGE — POTENTIALLY LETHAL**
+```bash
+kicad-cli pcb drc 03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_pcb
+```
 
-This design generates **up to `1000 V` DC**. High-voltage capacitors retain hazardous stored charge even after input power is removed.
+### Required Software
 
-1. Never breadboard the high-voltage multiplier or output stage.
-2. Enforce `≥ 6.0 mm` primary-to-secondary creepage and clearance (IPC-2221B / IEC 61010-1).
-3. Use series-rated HV resistors (`4 × 25 MΩ` divider, `2 × 25 MΩ` bleeder) and `≥ 2 kV` capacitors.
-4. Always verify complete capacitor discharge before handling hardware.
-5. Perform live HV testing only with properly rated differential/HV probes under qualified supervision.
-6. Follow the full bench checklist and printable M3 test log in **[05_reports/HV_Bringup_and_Safety_SOP.md](05_reports/HV_Bringup_and_Safety_SOP.md)** before energizing any hardware.
-
-**Simulation success does not establish physical hardware safety or operational reliability.**
+- Python
+- LTspice 26
+- KiCad 10
+- KiCad CLI
 
 ---
 
-**Repository:** https://github.com/sivasankaran276/igcar-hv-supply
+## 12. Current Engineering Status
+
+The design has progressed through analytical development, simulation verification, schematic completion, PCB floorplanning, and safety documentation.
+
+| Engineering Area | Current Status |
+|---|---|
+| Analytical Design | Completed |
+| Transformer Calculations | Documented |
+| LTspice Simulation | 7/7 PASS |
+| KiCad Schematic v1.2 | 0 ERC Errors |
+| Schematic Components | 92 |
+| PCB Floorplan | Completed |
+| PCB DRC | 0 Violations |
+| HV Bring-Up SOP | Ready |
+| M1 Specification Freeze | Pending |
+| Final Copper Routing | Intentionally Held |
+| Gerber Export | Intentionally Held |
+
+### Remaining Activities
+
+1. Complete M1 specification freeze.
+2. Confirm detector load and maximum output current.
+3. Finalize ripple, regulation, and OVP requirements.
+4. Resolve J2 connector selection.
+5. Review the U5 isolation component upgrade.
+6. Proceed with final copper routing after specification confirmation.
+7. Complete Gerber generation and subsequent hardware validation.
+
+**Current Design Boundary:** The present verification status establishes analytical, simulated, schematic, and unrouted PCB-floorplan readiness. It does not establish fabricated hardware, physical high-voltage operation, or experimentally validated performance.
+
+---
+
+## 13. Safety and Engineering Disclaimer
+
+This project involves potentially lethal high-voltage DC circuitry.
+
+The 500–1000 V output requires appropriate insulation, isolation, current limiting, controlled testing, and verified discharge procedures.
+
+- Never breadboard the high-voltage stage.
+- Never probe energized high-voltage circuitry.
+- Maintain the specified primary-to-secondary isolation.
+- Follow the documented transformer insulation requirements.
+- Perform controlled bring-up according to the safety SOP.
+- Verify discharge before handling the circuit.
+
+The simulation and PCB verification results are engineering design evidence and must not be treated as substitutes for physical testing, electrical safety certification, or laboratory validation.
+
+---
+
+<p align="center">
+  <strong>Analog High-Voltage DC–DC Power Supply</strong><br>
+  Pure Analog Control • Isolated Feedback • Deep-DCM Flyback • High-Voltage Safety
+</p>
