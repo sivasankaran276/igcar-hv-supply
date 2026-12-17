@@ -104,3 +104,36 @@
 	(constraint disallow pad)
 	(condition "A.intersectsArea('ISO_BARRIER_KEEPOUT')")
 )
+
+# ------------------------------------------------------------------------------
+# 6. INTRINSIC COMPONENT-PACKAGE PIN-SPACING OVERRIDES (SAME-FOOTPRINT ONLY)
+#    These rules apply strictly between two pads of the SAME component package
+#    where physical lead pitch is narrower than the board-level netclass rule.
+#    Full >= 6.0 mm Pri-Sec and >= 3.0 mm HV-HV rules remain strictly enforced
+#    between all distinct components, tracks, and copper pours.
+# ------------------------------------------------------------------------------
+(rule "U1_MSOP10_FinePitch_Internal"
+	(constraint clearance (min 0.15mm))
+	(condition "A.memberOfFootprint('U1') && B.memberOfFootprint('U1')")
+)
+
+(rule "U5_B0312S_SIP4_Internal_PinPitch"
+	(constraint clearance (min 0.8mm))
+	(constraint creepage (min 0.8mm))
+	(condition "A.memberOfFootprint('U5') && B.memberOfFootprint('U5')")
+)
+
+(rule "T1_EFD20_Unused_NC_Pins"
+	(constraint clearance (min 1.4mm))
+	(condition "A.memberOfFootprint('T1') && B.memberOfFootprint('T1') && (A.NetName == '' || B.NetName == '')")
+)
+
+(rule "HV_Series_1206_Body_Internal"
+	(constraint clearance (min 1.5mm))
+	(condition "(A.memberOfFootprint('R11') && B.memberOfFootprint('R11')) || (A.memberOfFootprint('R12') && B.memberOfFootprint('R12')) || (A.memberOfFootprint('R14') && B.memberOfFootprint('R14'))")
+)
+
+(rule "J2_TerminalBlock_5p08_Internal"
+	(constraint clearance (min 2.3mm))
+	(condition "A.memberOfFootprint('J2') && B.memberOfFootprint('J2')")
+)

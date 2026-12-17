@@ -87,7 +87,7 @@
 "U2","PC817","Package_DIP:DIP-4_W7.62mm","1",""
 "U3","OP07","Package_DIP:DIP-8_W7.62mm","1",""
 "U4","LM339_OVP_1080V","Package_DIP:DIP-14_W7.62mm","1",""
-"U5","B0312S-1WR3","Converter_DCDC:Converter_DCDC_MORNSUN_BxxxxS-1WR3_THT","1",""
+"U5","B0312S-1WR3","igcar_hv:Converter_DCDC_MORNSUN_B0312S-1WR3_SIP4_THT","1",""
 "U6","MCP1792T-3302E/DB","Package_TO_SOT_SMD:SOT-223-3_TabPin2","1",""
 "U7","TL431_2V5","Package_TO_SOT_SMD:SOT-23","1",""
 "U8","OP07_BUF_1000_1","Package_DIP:DIP-8_W7.62mm","1",""

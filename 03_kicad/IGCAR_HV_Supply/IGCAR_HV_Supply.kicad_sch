@@ -232,7 +232,7 @@
     (symbol "Converter_DCDC:B0312S_1WR3" (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "U" (at -7.62 7.62 0) (effects (font (size 1.27 1.27))))
       (property "Value" "B0312S-1WR3" (at 2.54 7.62 0) (effects (font (size 1.27 1.27))))
-      (property "Footprint" "Converter_DCDC:Converter_DCDC_MORNSUN_BxxxxS-1WR3_THT" (at 0 -7.62 0) (effects (font (size 1.27 1.27)) hide))
+      (property "Footprint" "igcar_hv:Converter_DCDC_MORNSUN_B0312S-1WR3_SIP4_THT" (at 0 -7.62 0) (effects (font (size 1.27 1.27)) hide))
       (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
       (symbol "B0312S_1WR3_0_1"
         (rectangle (start -10.16 5.08) (end 10.16 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))
@@ -1238,7 +1238,7 @@
     (uuid "77a3b232-ea3d-4961-b6cd-c69f2f9f604a")
     (property "Reference" "U5" (at 109.22 287.02 0) (effects (font (size 1.27 1.27))))
     (property "Value" "B0312S-1WR3" (at 119.38 287.02 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Converter_DCDC:Converter_DCDC_MORNSUN_BxxxxS-1WR3_THT" (at 116.84 294.64 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Footprint" "igcar_hv:Converter_DCDC_MORNSUN_B0312S-1WR3_SIP4_THT" (at 116.84 294.64 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "~" (at 116.84 294.64 0) (effects (font (size 1.27 1.27)) hide))
   )
   (wire (pts (xy 104.14 297.18) (xy 99.06 297.18)) (stroke (width 0) (type default)) (uuid "29f988fd-fc4e-4316-9242-4774ef0daeb7"))
