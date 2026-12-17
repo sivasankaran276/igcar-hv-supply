@@ -140,7 +140,7 @@ NEW_LIB_SYMBOLS = '''    (symbol "Device:R_Potentiometer" (pin_numbers hide) (pi
     )
     (symbol "Regulator_Linear:MCP1792_3V3" (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "U" (at -5.08 7.62 0) (effects (font (size 1.27 1.27))))
-      (property "Value" "MCP1792-3302" (at 2.54 7.62 0) (effects (font (size 1.27 1.27))))
+      (property "Value" "MCP1792T-3302E/DB" (at 2.54 7.62 0) (effects (font (size 1.27 1.27))))
       (property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2" (at 0 -7.62 0) (effects (font (size 1.27 1.27)) hide))
       (property "Datasheet" "~" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
       (symbol "MCP1792_3V3_0_1"
@@ -187,6 +187,7 @@ def build_new_zones() -> str:
     # =========================================================================
     items.append(rect(20.32, 256.54, 195.58, 386.08))
     items.append(text_box("5. ISOLATED +12V BIAS (5-24V -> 3.3V LDO -> 1W 3kV ISO DC-DC) & VC LINEARIZER", 22.86, 261.62))
+    items.append(text_box("THERMAL NOTE (U6 SOT-223): ~1.3W @ 24V VIN — Place >=250 mm^2 2oz GND copper pour + thermal vias on Tab Pin 2.", 22.86, 269.24, 1.27))
 
     # --- 5A: MCP1792-3302 (U6) + B0312S-1WR3 (U5) ---
     # U6 at (60.96, 294.64): VI(-10.16,+2.54)->(50.80,292.10), GND(0,-7.62)->(60.96,302.26), VO(+10.16,+2.54)->(71.12,292.10)
@@ -200,7 +201,7 @@ def build_new_zones() -> str:
     # Check OP07 at (x, y) rot=0: - at (x-7.62, y-2.54), + at (x-7.62, y+2.54), OUT at (x+7.62, y), V+ at (x, y-5.08), V- at (x, y+5.08).
 
     # U6 MCP1792-3302 at (63.50, 294.64)
-    items.append(sym("Regulator_Linear:MCP1792_3V3", "U6", "MCP1792-3302", "Package_TO_SOT_SMD:SOT-223-3_TabPin2", 63.50, 294.64, 0, 1, (-5.08, -7.62), (2.54, -7.62)))
+    items.append(sym("Regulator_Linear:MCP1792_3V3", "U6", "MCP1792T-3302E/DB", "Package_TO_SOT_SMD:SOT-223-3_TabPin2", 63.50, 294.64, 0, 1, (-5.08, -7.62), (2.54, -7.62)))
     # VI pin at (53.34, 292.10)
     items.append(wire(38.10, 292.10, 53.34, 292.10))
     items.append(label("VIN", 38.10, 292.10))

@@ -4,7 +4,7 @@ Line,Refs,Qty,Value,Footprint,Manufacturer,MPN,Primary_Distributor,India_Backup,
 3,"U3, U8",2,OP07,DIP-8_W7.62mm,Texas Instruments / ADI,OP07CP / OP07DPZ,DigiKey / Mouser,Robu.in / Evelta / Local,"Ultra-Low Offset (75uV) Op-Amp (PI Loop + 1000:1 Buffer)",0.95
 4,U4,1,LM339,DIP-14_W7.62mm,Texas Instruments,LM339N,DigiKey / Mouser,Robu.in / Evelta / Local,"Quad Open-Collector Comparator (OVP + 3 Status LEDs)",0.55
 5,U5,1,B0312S-1WR3,SIP-4_THT,Mornsun,B0312S-1WR3,DigiKey / Mouser,Evelta / Robu.in (or B0512S-1WR3),"3.3V->12V 1W Isolated DC-DC, 3kVDC Isolation",3.20
-6,U6,1,MCP1792-3302,SOT-223-3,Microchip,MCP1792T-3302H/DB,DigiKey / Mouser,Mouser-IN / Element14-IN (Alt: LM2937IMP-3.3),"4.5-55V Input, 3.3V 100mA LDO Pre-Regulator",1.15
+6,U6,1,MCP1792T-3302E/DB,Package_TO_SOT_SMD:SOT-223-3_TabPin2,Microchip,MCP1792T-3302E/DB,DigiKey / Mouser,Mouser-IN / Element14-IN (Alt: LM2937IMP-3.3),"4.5-55V Input, 3.3V 100mA SOT-223 LDO (~1.3W @ 24V VIN: requires >=250 mm^2 2oz GND thermal copper pour + thermal vias on Tab Pin 2)",1.15
 7,U7,1,TL431_2V5,SOT-23,Texas Instruments,TL431AIDBZR,DigiKey / Mouser,Robu.in / Evelta / Local,"2.50V +/-0.5% Precision Shunt Reference",0.25
 8,Q1,1,NMOS_150V_LL,TO-252-2 (DPAK),Infineon / Vishay,IRFR4615PBF / FDD86252,DigiKey / Mouser,Mouser-IN / Element14-IN (Alt: IRF540N-100V N/A; use 150V+),"150V 33A Logic-Level N-MOSFET, Rds(on)<=42mOhm",1.45
 9,Q2,1,2N7002_OVP,SOT-23,Onsemi / Diodes Inc.,2N7002LT1G,DigiKey / Mouser,Robu.in / Evelta / Local,"60V 300mA Small-Signal N-MOSFET (Aux OVP Pull-down)",0.10
