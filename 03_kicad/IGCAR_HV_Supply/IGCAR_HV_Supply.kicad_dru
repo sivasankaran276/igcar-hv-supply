@@ -137,3 +137,33 @@
 	(constraint clearance (min 2.3mm))
 	(condition "A.memberOfFootprint('J2') && B.memberOfFootprint('J2')")
 )
+
+# ------------------------------------------------------------------------------
+# 6b. COMPONENT PIN-BREAKOUT EXTENSIONS (STRICTLY LOCALIZED TO PACKAGE BODIES)
+#     Extends Section 6 internal pin-pitch rules strictly to the immediate
+#     pad-breakout stubs inside U1 (MSOP-10 0.5mm pitch), U5 (B0312S SIP-4
+#     2.54mm pitch), and R11/R12/R14 (1206 HV series body) rule areas.
+#     Full >= 6.0 mm Pri-Sec, >= 3.0 mm HV-HV, >= 1.0 mm Primary_Power, and
+#     ISO_BARRIER_KEEPOUT rules remain 100% enforced everywhere else on the PCB.
+# ------------------------------------------------------------------------------
+(rule "U1_MSOP10_FinePitch_Breakout"
+	(constraint clearance (min 0.15mm))
+	(constraint track_width (min 0.25mm))
+	(condition "A.intersectsArea('U1_MSOP10_BREAKOUT') && (B.intersectsArea('U1_MSOP10_BREAKOUT') || B.memberOfFootprint('U1'))")
+)
+
+(rule "U1_MSOP10_Neckdown_Width"
+	(constraint track_width (min 0.25mm))
+	(condition "A.intersectsArea('U1_MSOP10_BREAKOUT')")
+)
+
+(rule "U5_B0312S_SIP4_PinBreakout"
+	(constraint clearance (min 0.8mm))
+	(constraint creepage (min 0.8mm))
+	(condition "((A.NetName == 'GND' || A.NetName == '/V3V3_PRI') && (B.NetName == '/GND_ISO' || B.NetName == '/V12_ISO')) && ((A.memberOfFootprint('U5') && B.intersectsArea('U5_SIP4_BREAKOUT')) || (B.memberOfFootprint('U5') && A.intersectsArea('U5_SIP4_BREAKOUT')) || (A.intersectsArea('U5_SIP4_BREAKOUT') && B.intersectsArea('U5_SIP4_BREAKOUT')))")
+)
+
+(rule "HV_Series_1206_PadBreakout"
+	(constraint clearance (min 1.5mm))
+	(condition "(A.memberOfFootprint('R11') && B.intersectsArea('R11_BREAKOUT')) || (B.memberOfFootprint('R11') && A.intersectsArea('R11_BREAKOUT')) || (A.intersectsArea('R11_BREAKOUT') && B.intersectsArea('R11_BREAKOUT')) || (A.memberOfFootprint('R12') && B.intersectsArea('R12_BREAKOUT')) || (B.memberOfFootprint('R12') && A.intersectsArea('R12_BREAKOUT')) || (A.intersectsArea('R12_BREAKOUT') && B.intersectsArea('R12_BREAKOUT')) || (A.memberOfFootprint('R14') && B.intersectsArea('R14_BREAKOUT')) || (B.memberOfFootprint('R14') && A.intersectsArea('R14_BREAKOUT')) || (A.intersectsArea('R14_BREAKOUT') && B.intersectsArea('R14_BREAKOUT'))")
+)
