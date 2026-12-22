@@ -908,5 +908,4 @@ The simulation and PCB verification results are engineering design evidence and 
   <br>
   Pure Analog Control • Isolated Feedback • Deep-DCM Flyback • High-Voltage Safety
   <br><br>
-  <em>Engineering Design • Circuit Simulation • Magnetics • PCB Isolation • Safety Verification</em>
 </p>
