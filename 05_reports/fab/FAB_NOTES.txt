@@ -1,0 +1,105 @@
+================================================================================
+FABRICATION & MANUFACTURING NOTES — IGCAR ANALOG HV DC-DC POWER SUPPLY
+================================================================================
+Board Name      : IGCAR_HV_Supply
+Design Revision : v1.2 (Manufacturing Release v1.0)
+Gerber Archive  : IGCAR_HV_Supply_Gerbers_v1.0.zip
+Application     : 5-24 V DC to 500-1000 V DC Isolated High-Voltage Power Supply
+
+--------------------------------------------------------------------------------
+1. PCB CONSTRUCTION & STACKUP SPECIFICATIONS
+--------------------------------------------------------------------------------
+- Layer Count           : 2 Layers (Top: F.Cu, Bottom: B.Cu)
+- Board Dimensions      : 100.00 mm x 80.00 mm (rounded outline on Edge.Cuts)
+- Finished Thickness    : 1.60 mm (+/- 10%)
+- Base Material         : FR4 High-Tg (Tg >= 150 C)
+                          CTI >= 400 V (PLC 2) PREFERRED for HV creepage
+                          performance (e.g., Shengyi S1000-2 / Isola FR406 /
+                          KB-6167F or equivalent high-CTI laminate)
+- Finished Copper Weight: 2 oz (70 um) finished copper on both outer layers
+                          (F.Cu and B.Cu)
+- Surface Finish        : ENIG (Electroless Nickel Immersion Gold), RoHS /
+                          lead-free compliant
+- Soldermask            : Green LPI, both sides (F.Mask and B.Mask)
+                          High dielectric strength; tented vias per mask files
+- Silkscreen / Legend   : White, both sides (F.SilkS and B.SilkS)
+                          Clipped from exposed solder pads
+- Manufacturing Standard: IPC-A-600 Class 2 minimum (cleanliness critical for HV)
+
+--------------------------------------------------------------------------------
+2. HIGH-VOLTAGE ISOLATION, MILLING & MECHANICAL FEATURES
+--------------------------------------------------------------------------------
+- Internal Isolation Slots : 3.0 mm wide internal milled air-gap slots defined
+                             on Edge.Cuts (IGCAR_HV_Supply-Edge_Cuts.gm1).
+                             ALL INTERNAL SLOTS MUST BE UNPLATED (non-plated
+                             routed cutouts with clean, burr-free edges).
+- Mounting Holes           : 4x 3.20 mm diameter M3 NPTH (Unplated Through-Hole)
+                             corner mounting holes (IGCAR_HV_Supply-NPTH.drl).
+- Primary-to-Secondary Gap : >= 6.0 mm galvanic isolation barrier.
+- HV-to-HV Clearance       : >= 3.0 mm across secondary multiplier/filter stage.
+- Fab Markings / Order ID  : DO NOT print manufacturer order numbers, barcodes,
+                             or test marks inside the primary-to-secondary
+                             isolation barrier or anywhere on the high-voltage
+                             secondary side. If an order number is mandatory,
+                             place it only along the bottom-left primary edge.
+- Minimum Track / Space    : 0.25 mm / 0.25 mm (low-voltage regions).
+
+--------------------------------------------------------------------------------
+3. DRILL SUMMARY (EXCELLON, METRIC mm, DECIMAL FORMAT)
+--------------------------------------------------------------------------------
+Plated Through-Holes (IGCAR_HV_Supply-PTH.drl — 233 total):
+  T1 : 0.300 mm  (136 holes — vias)
+  T2 : 0.500 mm  (  2 holes)
+  T3 : 0.800 mm  ( 39 holes)
+  T4 : 1.000 mm  ( 24 holes)
+  T5 : 1.100 mm  ( 18 holes)
+  T6 : 1.300 mm  ( 14 holes)
+
+Unplated Through-Holes (IGCAR_HV_Supply-NPTH.drl — 4 total):
+  T1 : 3.200 mm  (  4 holes — isolated M3 mounting holes)
+
+All drill diameters specify FINISHED hole sizes.
+
+--------------------------------------------------------------------------------
+4. ELECTRICAL TESTING, CLEANLINESS & PACKAGING
+--------------------------------------------------------------------------------
+- Electrical Test       : 100% electrical flying-probe E-test required
+                          (continuity & isolation verification; zero opens,
+                          zero shorts).
+- Ionic Cleanliness     : Thorough post-fabrication de-ionized wash required.
+                          Board surfaces and milled slot walls must be free of
+                          ionic/conductive residues for 1000 V DC operation.
+- Packaging             : Vacuum-sealed ESD-safe packaging with desiccant and
+                          humidity indicator card (ENIG shelf-life protection).
+
+--------------------------------------------------------------------------------
+5. GERBER & DRILL FILE MANIFEST (IGCAR_HV_Supply_Gerbers_v1.0.zip)
+--------------------------------------------------------------------------------
+  IGCAR_HV_Supply-F_Cu.gtl          : Top Copper (L1, 2 oz)
+  IGCAR_HV_Supply-B_Cu.gbl          : Bottom Copper (L2, 2 oz)
+  IGCAR_HV_Supply-F_Mask.gts        : Top Soldermask (Green)
+  IGCAR_HV_Supply-B_Mask.gbs        : Bottom Soldermask (Green)
+  IGCAR_HV_Supply-F_Silkscreen.gto  : Top Silkscreen (White)
+  IGCAR_HV_Supply-B_Silkscreen.gbo  : Bottom Silkscreen (White)
+  IGCAR_HV_Supply-F_Paste.gtp       : Top Solder Paste Stencil
+  IGCAR_HV_Supply-B_Paste.gbp       : Bottom Solder Paste Stencil
+  IGCAR_HV_Supply-Edge_Cuts.gm1     : Board Outline & 3.0 mm Unplated Milled Slots
+  IGCAR_HV_Supply-PTH.drl           : Plated Through-Hole Excellon Drill (mm)
+  IGCAR_HV_Supply-NPTH.drl          : Unplated Through-Hole Excellon Drill (mm)
+  IGCAR_HV_Supply-PTH-drl_map.pdf   : Plated Drill Map (PDF)
+  IGCAR_HV_Supply-NPTH-drl_map.pdf  : Unplated Drill Map (PDF)
+  IGCAR_HV_Supply-drill.rpt         : Drill Tool Summary Report
+  IGCAR_HV_Supply-job.gbrjob        : KiCad Gerber Job Metadata (JSON)
+
+--------------------------------------------------------------------------------
+6. COMPANION ASSEMBLY & DOCUMENTATION FILES (05_reports/fab/)
+--------------------------------------------------------------------------------
+  IGCAR_HV_Supply_CPL.csv           : Pick-and-Place Centroid CSV (Both Sides, mm)
+  IGCAR_HV_Supply_Schematic.pdf     : Full Electrical Schematic (PDF)
+  IGCAR_HV_Supply_PCB_Assembly.pdf  : Top Assembly Drawing (F.Fab + F.SilkS + Edge.Cuts)
+  IGCAR_HV_Supply_3D.step           : 3D Mechanical STEP Assembly Model
+  bom_sourced.csv                   : Sourced Bill of Materials (MPN-mapped)
+  bom.csv                           : KiCad Exported BOM CSV
+  erc_report.txt                    : Schematic ERC Report (0 Errors, 0 Warnings)
+  drc_report.txt                    : PCB DRC Report (0 Violations, 0 Unconnected)
+================================================================================

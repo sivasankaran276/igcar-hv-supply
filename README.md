@@ -6,7 +6,8 @@
   <img src="https://img.shields.io/badge/Control-Closed%20Loop-success?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Simulation-LTspice%207%2F7%20PASS-brightgreen?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Schematic-0%20ERC%20Errors-success?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/PCB%20Floorplan-0%20DRC%20Violations-success?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/PCB%20Routed-0%20DRC%20%7C%200%20Unconnected-success?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Gerber%20Release-v1.0%20Ready-brightgreen?style=for-the-badge" />
 </p>
 
 ---
@@ -22,7 +23,7 @@
 - [7. LTspice Simulation and Verification](#7-ltspice-simulation-and-verification)
 - [8. Transformer Design and Magnetics](#8-transformer-design-and-magnetics)
 - [9. KiCad Schematic Design](#9-kicad-schematic-design)
-- [10. PCB Floorplan and High-Voltage Isolation](#10-pcb-floorplan-and-high-voltage-isolation)
+- [10. PCB Layout, Routing, and High-Voltage Isolation](#10-pcb-layout-routing-and-high-voltage-isolation)
 - [11. Safety and High-Voltage Bring-Up Procedure](#11-safety-and-high-voltage-bring-up-procedure)
 - [12. Repository Structure](#12-repository-structure)
 - [13. Engineering Documentation](#13-engineering-documentation)
@@ -35,7 +36,7 @@
 
 # 1. Project Overview
 
-This repository documents the engineering design, analytical calculations, circuit simulation, transformer development, schematic design, PCB floorplanning, and safety preparation of a **pure-analog, closed-loop high-voltage DC–DC power supply**.
+This repository documents the engineering design, analytical calculations, circuit simulation, transformer development, schematic design, 2-layer high-voltage PCB routing, manufacturing Gerber/assembly release, and safety preparation of a **pure-analog, closed-loop high-voltage DC–DC power supply**.
 
 The converter accepts a variable low-voltage DC input and generates an adjustable high-voltage DC output without using a microcontroller or digital control architecture.
 
@@ -47,8 +48,9 @@ The engineering workflow covers:
 - LTspice circuit simulation and verification.
 - Custom EFD20 flyback transformer design.
 - KiCad schematic development.
-- High-voltage PCB isolation and floorplanning.
-- Electrical rule and design rule verification.
+- High-voltage 2-layer PCB routing, copper pours, and isolation barrier enforcement.
+- Electrical rule and design rule verification (0 ERC / 0 DRC / 0 unconnected pads).
+- Manufacturing and assembly release packaging (Gerbers, Excellon drills, CPL, PDFs, STEP, 3D renders).
 - High-voltage safety and controlled bring-up preparation.
 
 ## Key Specifications
@@ -77,61 +79,77 @@ The engineering workflow covers:
 
 # 2. PCB Design Preview
 
-The PCB floorplan is developed in KiCad 10 with dedicated primary-to-secondary isolation, high-voltage separation, milled air-gap slots, and a linear four-stage Cockcroft–Walton multiplier arrangement.
+The 2-layer high-voltage PCB is fully routed in KiCad 10 with dedicated primary-to-secondary galvanic isolation, high-voltage separation, 3.0 mm unplated milled air-gap slots, stitched thermal copper pours, and a linear four-stage Cockcroft–Walton multiplier arrangement. **M2 Full PCB Routing & Manufacturing Gerber Release (v1.0) is complete.**
 
 <p align="center">
-  <img src="05_reports/plots/pcb_floorplan_preview.png"
-       alt="Analog High Voltage DC-DC Power Supply PCB Floorplan"
+  <img src="05_reports/plots/pcb_3d_top.png"
+       alt="Analog High Voltage DC-DC Power Supply 3D Top Render"
        width="90%">
 </p>
 
 <p align="center">
-  <em>KiCad 10 — Two-layer, 2 oz ENIG high-voltage PCB floorplan.</em>
+  <em>KiCad 10 — High-resolution 3D top render of the routed 2-layer, 2 oz ENIG high-voltage PCB (100 × 80 mm).</em>
 </p>
 
-**PCB Design Highlights**
+<table>
+<tr>
+<td width="50%">
+<strong>Routed Top Layer (F.Cu + Silkscreen + Isolation Barrier)</strong><br>
+<img src="05_reports/plots/pcb_routed_front.png" alt="Routed PCB Front Copper Layer" width="100%">
+</td>
+<td width="50%">
+<strong>Routed Bottom Layer (B.Cu Split GND / GND_ISO Pours)</strong><br>
+<img src="05_reports/plots/pcb_routed_back.png" alt="Routed PCB Back Copper Layer" width="100%">
+</td>
+</tr>
+</table>
 
-- 100 × 80 mm PCB floorplan.
-- Two-layer, 2 oz copper construction.
-- Primary-to-secondary isolation barrier.
-- 3.0 mm milled air-gap slots.
-- Dedicated HV-to-HV clearance.
-- Four isolated M3 mounting holes.
-- Custom EFD20 transformer footprint.
-- High-voltage warning silkscreen.
+**PCB Design & Manufacturing Release Highlights**
 
-**Current Design Boundary:** This is an unrouted PCB floorplan. Final copper routing and Gerber export are intentionally held pending M1 specification freeze.
+- 100 × 80 mm rounded PCB, 1.60 mm High-Tg FR4 (Tg ≥ 150 °C, CTI ≥ 400 V / PLC 2 preferred).
+- Two-layer, 2 oz (70 µm) finished copper outer layers with ENIG surface finish.
+- ≥ 6.0 mm primary-to-secondary galvanic isolation barrier with 3.0 mm unplated milled air-gap slots on `Edge.Cuts`.
+- Dedicated ≥ 3.0 mm HV-to-HV clearance across the 4-stage CW multiplier and HV post-filter.
+- Stitched ~410 mm² 2 oz GND thermal copper pour under U6 (SOT-223 linear regulator).
+- Four isolated 3.2 mm M3 NPTH mounting holes and high-voltage warning silkscreen on both sides.
+- Custom EFD20 horizontal transformer footprint and 0 DRC violations / 0 unconnected pads.
+- Complete fab & assembly release: [Gerber + Drill ZIP (v1.0)](05_reports/fab/IGCAR_HV_Supply_Gerbers_v1.0.zip), [Fabrication Notes](05_reports/fab/FAB_NOTES.txt), [Pick-and-Place CPL](05_reports/fab/IGCAR_HV_Supply_CPL.csv), [Schematic PDF](05_reports/fab/IGCAR_HV_Supply_Schematic.pdf), [PCB Assembly PDF](05_reports/fab/IGCAR_HV_Supply_PCB_Assembly.pdf), and [3D STEP Model](05_reports/fab/IGCAR_HV_Supply_3D.step).
+
+**Current Design Boundary:** M2 full 2-layer copper routing, DRC verification (0 violations, 0 unconnected pads), and manufacturing/assembly release packaging are complete. Physical PCB fabrication and laboratory hardware validation remain pending.
 
 ---
 
 # 3. Engineering Verification Snapshot
 
-The project has progressed through analytical development, LTspice verification, schematic completion, PCB floorplanning, and safety documentation.
+The project has completed analytical development, LTspice verification, KiCad schematic design, full 2-layer PCB routing, manufacturing Gerber/assembly release packaging, and safety documentation.
 
 | Engineering Area | Verification Status |
 |---|---|
 | LTspice Simulation | 7/7 PASS |
 | KiCad Schematic v1.2 | 0 ERC Errors / 0 Warnings |
 | Schematic Components | 92 |
-| PCB Floorplan | Completed |
-| PCB DRC | 0 Violations |
+| M2 Full PCB Routing | Completed (2-layer, 2 oz Cu, thermal pours) |
+| PCB DRC | 0 Violations / 0 Unconnected Pads |
 | PCB Nets | 54 |
+| Manufacturing Gerber Release | v1.0 Complete (Gerbers ZIP, Drills, FAB Notes) |
+| Assembly & CAD Deliverables | Complete (CPL CSV, Schematic/Assembly PDFs, STEP, 3D Renders) |
 | Custom KiCad Footprints | Developed |
 | Transformer Calculations | Documented |
 | HV Bring-Up SOP | Ready |
-| Hardware Fabrication | Pending |
+| Hardware Fabrication | Ready for Fab Release |
 | Physical Validation | Pending |
 
 ### Verification Scope
 
-The verification results represent different stages of engineering development:
+The verification results represent completed design and manufacturing-release milestones:
 
 - **Simulation verification:** Seven LTspice test scenarios passed.
 - **Schematic verification:** Zero electrical rule errors and warnings.
-- **PCB verification:** Zero reported DRC violations in the unrouted floorplan.
+- **PCB verification:** Fully routed 2-layer board with zero DRC violations, zero unconnected pads, and zero footprint errors.
+- **Manufacturing release:** Verified 9-layer Gerber set, separated PTH/NPTH Excellon drill files + PDF drill maps, fabrication notes, pick-and-place CPL CSV, Schematic/Assembly PDFs, and 3D STEP/PNG models.
 - **Safety preparation:** Inspection, controlled bring-up, protection testing, and discharge procedures documented.
 
-> **Design Status:** Simulation, schematic verification, and PCB floorplanning are complete. Final copper routing and Gerber export remain pending M1 specification freeze. Physical hardware validation has not yet been established.
+> **Design Status:** M2 Full PCB Routing and Manufacturing Gerber Release (v1.0) are complete. Physical PCB fabrication and laboratory hardware validation have not yet been performed.
 
 ---
 
@@ -253,15 +271,13 @@ The following five parameters remain provisional:
 
 **Important:** The 1 mA / 1 W operating point is a working baseline, not a finalized output rating. Simulation results must not be interpreted as confirmation of the final detector-load specification.
 
-## 5.3 Pre-Routing Hardware Review
+## 5.3 Hardware Implementation Baseline (Release v1.0)
 
-Two hardware decisions remain open before final copper routing.
+The M2 routed PCB and v1.0 Gerber release implement the working prototype hardware baseline while keeping two optional revision items tracked for post-freeze review:
 
-1. **J2 HV Output Connector:** Confirm the appropriate connector between a 5.08 mm terminal block, SHV coaxial jack, or 7.62/10.16 mm HV terminal block.
+1. **J2 HV Output Connector:** Implemented as a 5.08 mm 2-pin HV terminal block in Release v1.0; optional SHV coaxial jack or 7.62/10.16 mm HV terminal block remains noted for final enclosure integration.
 
-2. **U5 Isolated DC-DC Upgrade:** Review the existing B0312S-1WR3 SIP-4 footprint against a wide-creepage SIP-7/SMD isolated DC-DC alternative, such as the TRACO TEA1-xxxxHI series.
-
-Final copper routing and Gerber export remain intentionally held pending M1 specification freeze.
+2. **U5 Isolated DC-DC Module:** Implemented with the B0312S-1WR3 SIP-4 footprint in Release v1.0; optional wide-creepage SIP-7/SMD isolated DC-DC upgrade (such as TRACO TEA1-xxxxHI) remains documented for future revision if required by final M1 sign-off.
 
 ---
 
@@ -543,9 +559,9 @@ The schematic incorporates:
 
 ---
 
-# 10. PCB Floorplan and High-Voltage Isolation
+# 10. PCB Layout, Routing, and High-Voltage Isolation
 
-The PCB floorplan is developed in KiCad as a two-layer board with high-voltage isolation and mechanical separation incorporated into the layout.
+The PCB is fully routed in KiCad 10 as a two-layer, 2 oz copper board with enforced high-voltage galvanic isolation, split primary/secondary ground pours, stitched thermal dissipation copper, and complete manufacturing release files.
 
 **PCB Files:**
 
@@ -556,29 +572,31 @@ The PCB floorplan is developed in KiCad as a two-layer board with high-voltage i
 
 | Parameter | Specification |
 |---|---|
-| Board Dimensions | 100 × 80 mm |
-| Board Layers | 2 |
-| Copper Weight | 2 oz |
-| Surface Finish | ENIG |
-| Board Shape | Rounded |
-| Mounting Holes | 4 × isolated M3 NPTH |
-| Isolation Slots | 3.0 mm milled air-gap slots |
+| Board Dimensions | 100 × 80 mm (rounded corners) |
+| Board Layers | 2 (F.Cu, B.Cu) |
+| Board Thickness & Laminate | 1.60 mm FR4, Tg ≥ 150 °C, CTI ≥ 400 V (PLC 2 preferred) |
+| Copper Weight | 2 oz (70 µm) finished copper outer layers |
+| Surface Finish | ENIG (RoHS / lead-free) |
+| Soldermask / Silkscreen | Green LPI / White legend (both sides) |
+| Mounting Holes | 4 × 3.2 mm isolated M3 NPTH |
+| Isolation Slots | 3.0 mm unplated milled air-gap slots on `Edge.Cuts` |
 | Primary-to-Secondary Isolation | ≥ 6.0 mm |
 | HV-to-HV Clearance | ≥ 3.0 mm |
+| Electrical Test | 100% flying-probe continuity & isolation E-test |
 
 ## 10.2 Isolation and Layout Features
 
-The PCB floorplan incorporates:
+The routed PCB incorporates:
 
-1. Dedicated primary-to-secondary isolation barrier.
-2. 6.0 mm F.Cu/B.Cu keepout zone.
-3. Custom isolation rules through `ISO_BARRIER_KEEPOUT`.
-4. 3.0 mm milled air-gap slots on Edge.Cuts.
-5. Linear four-stage Cockcroft–Walton multiplier.
-6. 3.55 mm pad-to-pad clearance in the CW multiplier.
-7. Linear high-voltage feedback string.
-8. Four isolated M3 mounting holes.
-9. High-voltage warning silkscreen.
+1. Dedicated ≥ 6.0 mm primary-to-secondary galvanic isolation barrier.
+2. 6.0 mm `F.Cu`/`B.Cu` copper keepout zone with zero copper bridging.
+3. Custom HV isolation rules enforced via `ISO_BARRIER_KEEPOUT` in `.kicad_dru`.
+4. 3.0 mm unplated milled air-gap slots on `Edge.Cuts` beneath `T1`, `U2`, and below `U5`.
+5. Split `B.Cu` ground pours (`GND` primary and `GND_ISO` secondary) with zero copper beneath the HV multiplier.
+6. Stitched ~410 mm² 2 oz thermal `GND` pour on `F.Cu`/`B.Cu` under `U6`.
+7. Linear four-stage Cockcroft–Walton multiplier with 3.55 mm pad-to-pad HV clearance.
+8. Linear high-voltage feedback resistor string (`R12`–`R17`).
+9. Four isolated 3.2 mm M3 NPTH mounting holes and dual-sided high-voltage warning silkscreen.
 
 **PCB Safety Warning:**
 
@@ -605,22 +623,34 @@ Custom footprints are maintained in:
 
 ## 10.4 PCB Design Rule Verification
 
-The PCB floorplan has undergone DRC verification.
+The fully routed PCB passes KiCad 10 DRC with zero errors and zero unconnected nets.
 
 | Verification Parameter | Result |
 |---|---|
 | Components | 92 |
 | Nets | 54 |
+| Plated Holes (PTH) | 233 (0.30–1.30 mm) |
+| Unplated Holes (NPTH) | 4 (3.20 mm M3 mounting) |
 | Clearance Violations | 0 |
 | Creepage Violations | 0 |
 | Courtyard Violations | 0 |
 | Keepout Violations | 0 |
-| Parity Violations | 0 |
-| Expected Pre-Routing Unconnected Items | 171 |
+| Parity / Footprint Errors | 0 |
+| Unconnected Pads | 0 |
 
-Custom `.kicad_dru` rules have also been verified using a negative self-test.
+Custom `.kicad_dru` HV isolation rules have also been verified using a negative self-test.
 
-**Important:** The 171 unconnected items are expected in the intentionally unrouted floorplan. Zero DRC violations do not indicate a completed routed PCB.
+## 10.5 Manufacturing & Assembly Release Package (v1.0)
+
+All fabrication and assembly deliverables are generated directly from KiCad 10 CLI and stored in `05_reports/fab/`:
+
+- **Fab Gerber & Drill Archive:** [IGCAR_HV_Supply_Gerbers_v1.0.zip](05_reports/fab/IGCAR_HV_Supply_Gerbers_v1.0.zip) (`F.Cu`, `B.Cu`, `F.Mask`, `B.Mask`, `F.SilkS`, `B.SilkS`, `F.Paste`, `B.Paste`, `Edge.Cuts`, `PTH.drl`, `NPTH.drl`, PDF drill maps, drill report, `.gbrjob`)
+- **PCB House Fabrication Notes:** [FAB_NOTES.txt](05_reports/fab/FAB_NOTES.txt)
+- **Pick-and-Place Centroid (CPL):** [IGCAR_HV_Supply_CPL.csv](05_reports/fab/IGCAR_HV_Supply_CPL.csv) (both sides, metric mm)
+- **Schematic Drawing (PDF):** [IGCAR_HV_Supply_Schematic.pdf](05_reports/fab/IGCAR_HV_Supply_Schematic.pdf)
+- **PCB Assembly Drawing (PDF):** [IGCAR_HV_Supply_PCB_Assembly.pdf](05_reports/fab/IGCAR_HV_Supply_PCB_Assembly.pdf) (`F.Fab` + `F.SilkS` + `Edge.Cuts`, 1:1 scale)
+- **3D Mechanical CAD Model:** [IGCAR_HV_Supply_3D.step](05_reports/fab/IGCAR_HV_Supply_3D.step)
+- **3D Visual Renders:** [Top View](05_reports/plots/pcb_3d_top.png) | [Bottom View](05_reports/plots/pcb_3d_bottom.png)
 
 ---
 
@@ -714,28 +744,47 @@ igcar-hv-supply/
     │   ├── T5_12V_1000V_MinCTR.png
     │   ├── T6_12V_Fault_OptoOpen.png
     │   ├── T7_12V_1000V_LoadStep.png
-    │   └── pcb_floorplan_preview.png
+    │   ├── pcb_floorplan_preview.png
+    │   ├── pcb_routed_front.png
+    │   ├── pcb_routed_back.png
+    │   ├── pcb_3d_top.png
+    │   └── pcb_3d_bottom.png
     │
     └── fab/
+        ├── gerbers/
+        ├── IGCAR_HV_Supply_Gerbers_v1.0.zip
+        ├── FAB_NOTES.txt
+        ├── IGCAR_HV_Supply_CPL.csv
+        ├── IGCAR_HV_Supply_Schematic.pdf
+        ├── IGCAR_HV_Supply_PCB_Assembly.pdf
+        ├── IGCAR_HV_Supply_3D.step
+        ├── bom.csv
         ├── bom_sourced.csv
         ├── erc_report.txt
-        └── drc_report.txt
+        ├── drc_report.txt
+        └── drc_report.json
 ```
 
 ---
 
 # 13. Engineering Documentation
 
-The following documents provide additional technical details and verification evidence.
+The following documents and release packages provide technical details, verification evidence, and manufacturing files.
 
-| Document | Description |
+| Document / Release File | Description |
 |---|---|
-| [M1 Specification Freeze Sheet](05_reports/IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf) | Project specification and pending design decisions |
+| [Gerber & Drill Release ZIP (v1.0)](05_reports/fab/IGCAR_HV_Supply_Gerbers_v1.0.zip) | Full 9-layer Gerbers, PTH/NPTH Excellon drills, and drill maps |
+| [PCB Fabrication Notes](05_reports/fab/FAB_NOTES.txt) | PCB house stackup, 2 oz ENIG, High-Tg/CTI FR4, milled slots, and E-test spec |
+| [Pick-and-Place CPL CSV](05_reports/fab/IGCAR_HV_Supply_CPL.csv) | Component centroid coordinates (both sides, mm) |
+| [Schematic PDF](05_reports/fab/IGCAR_HV_Supply_Schematic.pdf) | Full A2 electrical schematic drawing |
+| [PCB Assembly Drawing PDF](05_reports/fab/IGCAR_HV_Supply_PCB_Assembly.pdf) | 1:1 top assembly drawing (`F.Fab` + `F.SilkS` + `Edge.Cuts`) |
+| [3D Mechanical STEP Model](05_reports/fab/IGCAR_HV_Supply_3D.step) | Board + 3D component CAD assembly for enclosure fit checks |
+| [M1 Specification Freeze Sheet](05_reports/IGCAR_HV_Supply_Spec_Freeze_Sheet_M1_v2.pdf) | Project specification and review parameters |
 | [HV Bring-Up and Safety SOP](05_reports/HV_Bringup_and_Safety_SOP.md) | Inspection, testing, protection, and discharge procedure |
 | [Transformer Winding Specification](01_calcs/EFD20_Transformer_Winding_Spec.md) | EFD20 transformer construction and insulation requirements |
 | [Sourced BOM](05_reports/fab/bom_sourced.csv) | 55 grouped MPN lines across all 92 components |
-| [ERC Verification Report](05_reports/fab/erc_report.txt) | KiCad schematic electrical rule verification |
-| [DRC Verification Report](05_reports/fab/drc_report.txt) | KiCad PCB design rule verification |
+| [ERC Verification Report](05_reports/fab/erc_report.txt) | KiCad schematic electrical rule verification (0 errors / 0 warnings) |
+| [DRC Verification Report](05_reports/fab/drc_report.txt) | KiCad PCB design rule verification (0 violations / 0 unconnected) |
 
 ---
 
@@ -767,6 +816,14 @@ kicad-cli sch erc --exit-code-violations 03_kicad/IGCAR_HV_Supply/IGCAR_HV_Suppl
 kicad-cli pcb drc 03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_pcb
 ```
 
+## 14.5 One-Click Manufacturing & Assembly Release Build
+
+Reproduces ERC, DRC, BOM, Gerbers, Excellon drills + maps, Gerber ZIP, CPL CSV, Schematic/Assembly PDFs, 3D STEP model, and 3D PNG renders in a single command:
+
+```bat
+04_scripts\build_kicad_release.bat
+```
+
 ## Required Software
 
 - Python
@@ -778,54 +835,50 @@ kicad-cli pcb drc 03_kicad/IGCAR_HV_Supply/IGCAR_HV_Supply.kicad_pcb
 
 # 15. Current Engineering Status
 
-The design has progressed through analytical development, simulation verification, schematic completion, PCB floorplanning, and safety documentation.
+The design has completed analytical development, LTspice simulation verification, KiCad schematic capture, M2 full 2-layer PCB routing, manufacturing Gerber/assembly release packaging, and safety documentation.
 
 | Engineering Area | Current Status |
 |---|---|
 | Analytical Design | Completed |
 | Transformer Calculations | Documented |
 | LTspice Simulation | 7/7 PASS |
-| KiCad Schematic v1.2 | 0 ERC Errors |
+| KiCad Schematic v1.2 | 0 ERC Errors / 0 Warnings |
 | Schematic Components | 92 |
-| PCB Floorplan | Completed |
-| PCB DRC | 0 Violations |
+| M2 Full PCB Routing | Completed (2-layer, 2 oz Cu, thermal pours) |
+| PCB DRC | 0 Violations / 0 Unconnected Pads |
+| Manufacturing & Gerber Release (v1.0) | Completed (Gerbers ZIP, Drills, FAB Notes, CPL, PDFs, STEP, 3D Renders) |
 | HV Bring-Up SOP | Ready |
-| M1 Specification Freeze | Pending |
-| Final Copper Routing | Intentionally Held |
-| Gerber Export | Intentionally Held |
-| Hardware Fabrication | Pending |
+| Hardware Fabrication | Ready for PCB Fab |
 | Physical Validation | Pending |
 
 ## Remaining Engineering Activities
 
-1. Complete M1 specification freeze.
-2. Confirm detector load and maximum output current.
-3. Finalize ripple, regulation, and OVP requirements.
-4. Resolve J2 connector selection.
-5. Review the U5 isolation component upgrade.
-6. Proceed with final copper routing after specification confirmation.
-7. Complete Gerber generation and subsequent hardware validation.
+1. Confirm final M1 detector-load sign-off parameters before production batch ordering.
+2. Fabricate bare PCBs using `IGCAR_HV_Supply_Gerbers_v1.0.zip` and `FAB_NOTES.txt`.
+3. Wind and Hi-Pot verify the EFD20 flyback transformer (≥ 3.0 kVrms / 60 s).
+4. Assemble PCB using `bom_sourced.csv`, `IGCAR_HV_Supply_CPL.csv`, and `IGCAR_HV_Supply_PCB_Assembly.pdf`.
+5. Execute staged power-up and laboratory validation per `HV_Bringup_and_Safety_SOP.md`.
 
-**Current Design Boundary:** The present verification status establishes analytical, simulated, schematic, and unrouted PCB-floorplan readiness. It does not establish fabricated hardware, physical high-voltage operation, or experimentally validated performance.
+**Current Design Boundary:** The present verification status establishes analytical, simulated, schematic, fully routed PCB, and manufacturing release package readiness. It does not establish fabricated hardware, physical high-voltage operation, or experimentally validated performance.
 
 ---
 
 # 16. Hardware Validation Roadmap
 
-The next engineering stage will focus on physical implementation and laboratory validation after specification freeze and PCB release.
+With M2 PCB routing and v1.0 Gerber release complete, the next engineering stage focuses on physical fabrication, transformer qualification, assembly, and laboratory validation.
 
 ### Planned Activities
 
 | Stage | Activity | Status |
 |---|---|---|
-| 1 | Complete M1 specification freeze | Pending |
-| 2 | Resolve remaining hardware selections | Pending |
-| 3 | Complete PCB copper routing | Pending |
-| 4 | Generate manufacturing Gerber files | Pending |
-| 5 | Fabricate and inspect the PCB | Pending |
-| 6 | Verify transformer electrical and insulation parameters | Pending |
+| 1 | Analytical design, LTspice 7/7 verification, and KiCad schematic | Completed |
+| 2 | M2 full 2-layer HV PCB copper routing and 0-error DRC | Completed |
+| 3 | Manufacturing Gerber, drill, CPL, PDF, STEP, and 3D release package | Completed |
+| 4 | Final M1 specification sign-off and PCB fabrication order | Pending |
+| 5 | Fabricate and inspect the bare PCB (milled slots, 2 oz ENIG, E-test) | Pending |
+| 6 | Wind and verify transformer electrical and 3.0 kVrms Hi-Pot insulation parameters | Pending |
 | 7 | Perform staged power-up according to the safety SOP | Pending |
-| 8 | Validate output regulation, ripple, and protection experimentally | Pending |
+| 8 | Validate output regulation, ripple, and OVP protection experimentally | Pending |
 
 These are planned activities, not completed hardware tests.
 
